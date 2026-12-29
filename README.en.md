@@ -12,9 +12,9 @@ The board has 41 objects. A script plays the assistant in this demo. After resch
 
 ## Run locally
 
-All you need is Python 3.11 or later and a browser. Meluet runs offline, with no account or package installs. The editor interface is in Russian. The interactive demo below creates a board in English.
+All you need is Python 3.11 or later and a browser. Meluet runs offline, with no account or package installs. The editor and sample board open in English. To change the interface language, click the board title and choose **Language**. This only changes your view. Your notes stay as you wrote them.
 
-On Windows, double-click **Старт.cmd**. Or run this from the project directory instead.
+On Windows, double-click **Start.cmd**. Or run this from the project directory instead.
 
 ```sh
 python -B -X utf8 server.py --open
@@ -24,7 +24,7 @@ The [sample board](http://127.0.0.1:18776/) opens in your browser. Double-click 
 
 ### You can drag the notes in this PNG
 
-[Open the podcast PNG](examples/podcast.en.png) and use **Download raw file** to save the original. Click the board title, choose **Новая доска** (new board), give it a name and click **Создать чистую** (create blank). Choose **Импорт из файла** (import from file) and select the PNG. Confirm replacing the blank board.
+[Open the podcast PNG](examples/podcast.en.png) and use **Download raw file** to save the original. Click the board title, choose **New board**, give it a name and click **Create blank board**. Choose **Import from file** and select the PNG. Confirm replacing the blank board.
 
 Now drag a note. The PNG embeds the whole board, right down to the individual bars in the waveform. Send the original as a file when sharing it. Image compression tools may strip the board data.
 
@@ -33,7 +33,7 @@ Now drag a note. The PNG embeds the whole board, right down to the individual ba
 Leave the server running. In a second terminal, run this from the same directory.
 
 ```sh
-python -B -X utf8 examples/podcast.py --url http://127.0.0.1:18776 --interactive --english
+python -B -X utf8 examples/podcast.py --url http://127.0.0.1:18776 --interactive
 ```
 
 1. Open the link printed in the second terminal. Each run creates a separate board.
@@ -58,7 +58,7 @@ Your assistant can inspect notes and connections, preview changes and submit the
 - **Trace a request.** Map the calls between a browser, a server and a database. Edit the labels and connections on the canvas.
 - **Explore a metric.** Plot activity by hour and weekday as a heatmap. Add a line chart next to it to compare two periods.
 
-In a narrow window, [read the map one branch at a time](docs/mobile.png). Tap a row to [zoom to its note](docs/focus.png).
+In a narrow window, [read the map one branch at a time](docs/mobile.en.png). Tap a row to [zoom to its note](docs/focus.en.png).
 
 ## Where your data goes
 

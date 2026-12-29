@@ -9,6 +9,7 @@ whose endpoints have the same object id.
 """
 import math
 import textwrap
+from language import tr
 
 INK = '#252431'
 ACCENT = '#6250cf'
@@ -16,7 +17,7 @@ ACCENT = '#6250cf'
 
 def _text(value, field, limit):
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
-        raise ValueError(f'{field}: нужен непустой текст длиной до {limit} символов')
+        raise ValueError(tr(f'Enter text for {field} (up to {limit} characters)', f'{field}: нужен непустой текст длиной до {limit} символов'))
     return value.strip()
 
 
@@ -36,42 +37,42 @@ def render(spec, d):
     before changing Drawing. Participant order and message order are preserved.
     """
     if not isinstance(spec, dict):
-        raise ValueError('Диаграмма последовательности должна быть объектом')
+        raise ValueError(tr('Expected an object for the sequence diagram', 'Диаграмма последовательности должна быть объектом'))
     participants = spec.get('participants')
     messages = spec.get('messages')
     if not isinstance(participants, list) or not 1 <= len(participants) <= 12:
-        raise ValueError('participants: нужны от 1 до 12 участников')
+        raise ValueError(tr('Provide between 1 and 12 participants', 'participants: нужны от 1 до 12 участников'))
     if not isinstance(messages, list) or len(messages) > 100:
-        raise ValueError('messages: нужен список не длиннее 100 сообщений')
+        raise ValueError(tr('Provide a list of up to 100 messages', 'messages: нужен список не длиннее 100 сообщений'))
     people, known = [], set()
     for p in participants:
         if not isinstance(p, dict):
-            raise ValueError('Каждый участник должен содержать id и label')
+            raise ValueError(tr('Each participant needs an id and label', 'Каждый участник должен содержать id и label'))
         key = _text(p.get('id'), 'participant.id', 100)
         if key in known:
-            raise ValueError(f'Повторяется id участника: {key}')
+            raise ValueError(tr(f'Duplicate participant ID {key}', f'Повторяется id участника: {key}'))
         known.add(key)
         people.append((key, _text(p.get('label'), 'participant.label', 160)))
     rows = []
     for message in messages:
         if not isinstance(message, dict):
-            raise ValueError('Каждое сообщение должно содержать from, to и label')
+            raise ValueError(tr('Each message needs from, to and label fields', 'Каждое сообщение должно содержать from, to и label'))
         a = _text(message.get('from'), 'message.from', 100)
         b = _text(message.get('to'), 'message.to', 100)
         if a not in known or b not in known:
-            raise ValueError('У сообщения указан неизвестный участник')
+            raise ValueError(tr('A message references an unknown participant', 'У сообщения указан неизвестный участник'))
         reply = message.get('reply', False)
         if type(reply) is not bool:
-            raise ValueError('message.reply должен быть true или false')
+            raise ValueError(tr('Set message.reply to true or false', 'message.reply должен быть true или false'))
         rows.append((a, b, _text(message.get('label'), 'message.label', 300), reply))
     fingerprint = (tuple(people), tuple(rows))
     previous = getattr(d, '_sequence26_fingerprint', None)
     if previous is not None:
         if previous == fingerprint:
             return None
-        raise ValueError('Для другой последовательности создайте новый Drawing')
+        raise ValueError(tr('Create a new Drawing for a different sequence', 'Для другой последовательности создайте новый Drawing'))
     if d.objects:
-        raise ValueError('Диаграмме последовательности нужен пустой Drawing')
+        raise ValueError(tr('Start with an empty Drawing for a sequence diagram', 'Диаграмме последовательности нужен пустой Drawing'))
 
     # Uniform columns keep chronology and direction readable, including self calls.
     has_loop = any(a == b for a, b, _, _ in rows)
@@ -95,9 +96,9 @@ def render(spec, d):
     bottom = max(header_h + 240, y + 20)
     total_width = header_w + (len(people) - 1) * column + (246 if has_loop else 0)
     if bottom > 9500 or total_width > 9500:
-        raise ValueError('Диаграмма слишком велика: сократите сообщения или подписи')
+        raise ValueError(tr('The diagram is too large. Shorten the messages or labels.', 'Диаграмма слишком велика: сократите сообщения или подписи'))
     if 3 * len(people) + sum(8 if a == b else 4 for a, b, *_ in rows) + 2 > 1000:
-        raise ValueError('Диаграмма превышает лимит 1000 объектов')
+        raise ValueError(tr('The diagram exceeds the limit of 1,000 objects', 'Диаграмма превышает лимит 1000 объектов'))
 
     def anchor(x, yy):
         return d.shape('ellipse', x - 1, yy - 1, 2, 2, '',

@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 import {validateTask,taskLines} from './taskdata.js';
 import {validBoxPort} from './boxports.js';
 import {votingResults} from './session.js';
@@ -5,7 +6,7 @@ import {parseTasks,planTasks,taskText} from './meetbot.js';
 /** Spreadsheet parser: quoted delimiters, embedded newlines, CRLF and Excel TSV. */
 export function parseDelimited(source, delimiter) {
   const text = String(source).replace(/^\uFEFF/, '');
-  if (text.length > 2000000) throw new Error('Таблица больше 2 МБ. Разделите её на несколько файлов.');
+  if (text.length > 2000000) throw new Error(tr('The table exceeds 2 million characters. Split it into smaller files.', 'Таблица больше 2 МБ. Разделите её на несколько файлов.'));
   if (!delimiter) {
     const first = text.split(/\r?\n/, 1)[0];
     delimiter = ['\t', ';', ','].sort((a,b) => first.split(b).length - first.split(a).length)[0];
@@ -23,9 +24,9 @@ export function parseDelimited(source, delimiter) {
       row.push(value); if (row.some(cell => cell.trim())) rows.push(row); row=[]; value='';
     } else value += c;
   }
-  if (quoted) throw new Error('Не закрыты кавычки в таблице. Проверьте CSV или вставьте данные из Excel.');
+  if (quoted) throw new Error(tr('A quoted field is missing its closing quote. Check the CSV or paste the cells from Excel.', 'Не закрыты кавычки в таблице. Проверьте CSV или вставьте данные из Excel.'));
   row.push(value); if (row.some(cell => cell.trim())) rows.push(row);
-  if (rows.length > 1000) throw new Error('Можно добавить до 1000 строк за один импорт.');
+  if (rows.length > 1000) throw new Error(tr('Import up to 1,000 rows at a time.', 'Можно добавить до 1000 строк за один импорт.'));
   return rows;
 }
 
@@ -47,17 +48,17 @@ export function downloadFile(name, data, mime='application/json') {
 
 /** Host supplies the board operations; imported content is never inserted as HTML. */
 export function captureExportSnapshot(store,{allowPending=false,hasLocalEdits=()=>false,boardId=store.getBoardId?.()}={}) {
-  if(store.getBoardId?.()!==boardId)throw Error('Выбрана другая доска. Откройте экспорт заново.');
-  if(!allowPending&&(store.hasPending?.()||hasLocalEdits()))throw Error('Не все правки подтверждены. Дождитесь сохранения или явно выберите последнюю полученную версию.');
+  if(store.getBoardId?.()!==boardId)throw Error(tr('You switched boards. Open Export again.', 'Выбрана другая доска. Откройте экспорт заново.'));
+  if(!allowPending&&(store.hasPending?.()||hasLocalEdits()))throw Error(tr('Some edits are still pending. Wait for them to save or choose the last confirmed version.', 'Не все правки подтверждены. Дождитесь сохранения или явно выберите последнюю полученную версию.'));
   const {title,objects,voting,revision}=store.getState();
   // Rendering SVG/PNG/PDF can await fonts or images. Keep every format on one snapshot.
   return {boardId,revision,board:JSON.parse(JSON.stringify({title,objects,voting}))};
 }
 
 export function initExchange({root=document.body,store,toast=()=>{},getViewportCenter=()=>({x:0,y:0}),fit=()=>{},hasLocalEdits=()=>false,canConfirm=()=>true,getWriteFailures=()=>0}) {
-  const importBoard=async(board,revision)=>{if(window.MeluetAccess&&window.MeluetAccess.role!=='owner')throw Error('Замена доски из резервной копии доступна владельцу. Табличные данные можно добавить без замены.');await store.send({type:'replace',revision,board});};
+  const importBoard=async(board,revision)=>{if(window.MeluetAccess&&window.MeluetAccess.role!=='owner')throw Error(tr('Only the owner can replace the board from a backup. You can still add a table to this board.', 'Замена доски из резервной копии доступна владельцу. Табличные данные можно добавить без замены.'));await store.send({type:'replace',revision,board});};
   const addNotes=async(notes,{layout,origin})=>{
-    if(notes.length>500)throw new Error('Можно добавить до 500 стикеров за один раз. Разделите таблицу на части.');
+    if(notes.length>500)throw new Error(tr('You can add up to 500 sticky notes at once. Split the table into smaller batches.', 'Можно добавить до 500 стикеров за один раз. Разделите таблицу на части.'));
     const groups=[...new Set(notes.map(note=>note.group))];
     const offsets=new Map();
     const changes=notes.map((note,index)=>{
@@ -86,57 +87,57 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
     dialog.replaceChildren();
     const header=element('header','exchange-heading');
     const heading=element('h2','',title); heading.id='exchange-title';
-    const dismiss=button('Закрыть', close); dismiss.className='exchange-close';
+    const dismiss=button(tr('Close', 'Закрыть'), close); dismiss.className='exchange-close';
     header.append(heading,dismiss); dialog.append(header);
     if (!dialog.open) dialog.showModal();
   }
   dialog.addEventListener('click', event=>{if(event.target===dialog && (event.offsetX<0 || event.offsetY<0 || event.offsetX>dialog.clientWidth || event.offsetY>dialog.clientHeight))close();});
   function openImport(initial='') {
-    shell('Добавить на доску');
+    shell(tr('Add to board', 'Добавить на доску'));
     const session=exchangeSession,sourceBoard=store.getBoardId?.();let fileSelection=0;
-    const help=element('p','exchange-help','Вставьте Excel, CSV или TSV. Владелец может восстановить JSON, SVG или PNG со всеми редактируемыми объектами; замена потребует подтверждения. Редактор добавляет таблицы и задачи Протоколиста рядом с существующей работой.');
-    const input=element('textarea','exchange-input'); input.dataset.testid='table-input'; input.rows=5; input.placeholder='Название\tОписание\nУпростить регистрацию\tУбрать лишние поля'; input.value=initial; input.setAttribute('aria-label','Таблица из буфера обмена');
+    const help=element('p','exchange-help',tr('Paste cells from Excel, CSV or TSV. Editors can add tables and meeting tasks alongside existing work. Owners can restore an editable board from a Meluet JSON, SVG or PNG export. You\'ll be asked to confirm before replacing the board.', 'Вставьте Excel, CSV или TSV. Владелец может восстановить JSON, SVG или PNG со всеми редактируемыми объектами; замена потребует подтверждения. Редактор добавляет таблицы и задачи Протоколиста рядом с существующей работой.'));
+    const input=element('textarea','exchange-input'); input.dataset.testid='table-input'; input.rows=5; input.placeholder=tr('Title\tDescription\nSimplify sign-up\tRemove extra fields', 'Название\tОписание\nУпростить регистрацию\tУбрать лишние поля'); input.value=initial; input.setAttribute('aria-label',tr('Table from clipboard', 'Таблица из буфера обмена'));
     const error=element('p','exchange-error'); error.setAttribute('role','alert');
     const preview=element('div','exchange-preview');
     const settings=element('div','exchange-settings');
     const file=document.createElement('input'); file.type='file'; file.accept='.csv,.tsv,.txt,.json,.svg,.png,.jpg,.jpeg,.webp'; file.id='exchange-file';
-    const fileLabel=element('label','exchange-file-label','Выбрать файл'); fileLabel.htmlFor=file.id;
+    const fileLabel=element('label','exchange-file-label',tr('Choose file', 'Выбрать файл')); fileLabel.htmlFor=file.id;
     file.className='exchange-file';
     const headers=document.createElement('input'); headers.type='checkbox'; headers.checked=true;
-    const headersLabel=element('label','exchange-check'); headersLabel.append(headers,document.createTextNode('Первая строка — заголовки'));
+    const headersLabel=element('label','exchange-check'); headersLabel.append(headers,document.createTextNode(tr('Use the first row as headers', 'Первая строка — заголовки')));
     const titleSelect=document.createElement('select'), bodySelect=document.createElement('select'), groupSelect=document.createElement('select'), layout=document.createElement('select');
-    [['grid','Сеткой'],['column','Одним столбцом'],['groups','По группам']].forEach(([v,t])=>layout.add(new Option(t,v)));
-    settings.append(labelled('Название стикера',titleSelect),labelled('Описание',bodySelect),labelled('Группа',groupSelect),labelled('Размещение',layout));
+    [['grid',tr('Grid', 'Сеткой')],['column',tr('Single column', 'Одним столбцом')],['groups',tr('By group', 'По группам')]].forEach(([v,t])=>layout.add(new Option(t,v)));
+    settings.append(labelled(tr('Sticky note title', 'Название стикера'),titleSelect),labelled(tr('Description', 'Описание'),bodySelect),labelled(tr('Group', 'Группа'),groupSelect),labelled(tr('Layout', 'Размещение'),layout));
     let rows=[],meeting=null,meetingRevision=null;
-    const apply=button('Добавить стикеры',async()=>{
+    const apply=button(tr('Add sticky notes', 'Добавить стикеры'),async()=>{
       try {
         if(meeting){
           const state=store.getState();
-          if(state.revision!==meetingRevision)throw Error('Доска изменилась после предпросмотра. Загрузите файл заново.');
+          if(state.revision!==meetingRevision)throw Error(tr('The board changed after the preview. Select the file again.', 'Доска изменилась после предпросмотра. Загрузите файл заново.'));
           const plan=planTasks(meeting,state,getViewportCenter());
-          if(plan.conflicts.length)throw Error('Задачи с этими id изменены. Импорт остановлен; существующие стикеры сохранены.');
-          if(!plan.changes.length)throw Error('Все задачи уже на этой доске.');
+          if(plan.conflicts.length)throw Error(tr('Tasks with these IDs have changed. Import stopped. Existing notes are intact.', 'Задачи с этими id изменены. Импорт остановлен; существующие стикеры сохранены.'));
+          if(!plan.changes.length)throw Error(tr('All these tasks are already on this board.', 'Все задачи уже на этой доске.'));
           apply.disabled=true;
           await store.send({type:'batch',revision:meetingRevision,changes:plan.changes});
-          close();fit();toast(`Добавлено задач: ${plan.changes.length}. Отменить можно одной командой.`);return;
+          close();fit();toast(tr(`Added ${plan.changes.length} ${plan.changes.length === 1 ? 'task' : 'tasks'}. Undo the import in one step.`, `Добавлено задач: ${plan.changes.length}. Отменить можно одной командой.`));return;
         }
         const data=headers.checked?rows.slice(1):rows;
         const notes=data.map(row=>({title:row[Number(titleSelect.value)]||'',text:bodySelect.value===''?'':row[Number(bodySelect.value)]||'',group:groupSelect.value===''?'':row[Number(groupSelect.value)]||''})).filter(note=>note.title.trim()||note.text.trim());
-        if(!notes.length) throw new Error('В выбранных столбцах нет текста. Выберите другой столбец.');
+        if(!notes.length) throw new Error(tr('The selected columns are empty. Choose another column.', 'В выбранных столбцах нет текста. Выберите другой столбец.'));
         apply.disabled=true;
         await addNotes(notes,{layout:layout.value,origin:getViewportCenter()});
-        close(); toast(`Добавлено стикеров: ${notes.length}`);
+        close(); toast(tr(`Added ${notes.length} sticky ${notes.length === 1 ? 'note' : 'notes'}`, `Добавлено стикеров: ${notes.length}`));
       }catch(e){error.textContent=e.message;apply.disabled=false;}
     });
     apply.className='exchange-primary'; apply.disabled=true;
     apply.dataset.testid='table-apply';
-    const insertTable=button('Вставить таблицу',async()=>{
+    const insertTable=button(tr('Insert table', 'Вставить таблицу'),async()=>{
       try{
-        if(!rows.length)throw new Error('Вставьте данные таблицы.');
+        if(!rows.length)throw new Error(tr('Paste your table first.', 'Вставьте данные таблицы.'));
         const origin=getViewportCenter(),cols=Math.max(...rows.map(row=>row.length));
-        if(rows.length>300||cols>20||rows.some(row=>row.some(cell=>cell.length>500))||JSON.stringify(rows).length>100000)throw new Error('Для таблицы: до 300 строк, 20 столбцов и 500 символов в ячейке. Уменьшите данные или добавьте стикеры.');
+        if(rows.length>300||cols>20||rows.some(row=>row.some(cell=>cell.length>500))||JSON.stringify(rows).length>100000)throw new Error(tr('Tables can have up to 300 rows, 20 columns and 500 characters per cell. Use a smaller table or add sticky notes.', 'Для таблицы: до 300 строк, 20 столбцов и 500 символов в ячейке. Уменьшите данные или добавьте стикеры.'));
         await store.send({type:'batch',changes:[{action:'create',object:{id:crypto.randomUUID(),type:'table',text:JSON.stringify(rows),color:'blue',w:Math.max(180,cols*180),h:rows.length*44,x:origin.x,y:origin.y}}]});
-        close();fit();toast('Таблица добавлена на доску');
+        close();fit();toast(tr('Table added to the board', 'Таблица добавлена на доску'));
       }catch(e){error.textContent=e.message;}
     });insertTable.dataset.testid='table-insert';
     function render() {
@@ -145,25 +146,28 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
       try { rows=parseDelimited(input.value); }catch(e){rows=[];error.textContent=e.message;}
       const count=rows.length-(headers.checked?1:0);
       apply.disabled=count<=0||count>500;
-      if(count>500)error.textContent='Для стикеров — до 500 строк за один раз. Разделите данные на части.';
+      if(count>500)error.textContent=tr('Use up to 500 rows at a time for sticky notes. Split your data into smaller batches.', 'Для стикеров — до 500 строк за один раз. Разделите данные на части.');
       insertTable.disabled=!rows.length;
-      apply.textContent=count>0?`Добавить стикеры · ${count}`:'Добавить стикеры';
+      apply.textContent=count>0?tr(`Add sticky notes · ${count}`, `Добавить стикеры · ${count}`):tr('Add sticky notes', 'Добавить стикеры');
       const width=Math.max(0,...rows.map(row=>row.length));
       for(const select of [titleSelect,bodySelect,groupSelect]) {
         const old=select.value;
         select.replaceChildren();
-        if(select!==titleSelect)select.add(new Option('Не использовать',''));
-        for(let i=0;i<width;i++)select.add(new Option(headers.checked?(rows[0][i]||`Столбец ${i+1}`):`Столбец ${i+1}`,String(i)));
+        if(select!==titleSelect)select.add(new Option(tr('Skip', 'Не использовать'),''));
+        for(let i=0;i<width;i++){
+          const label=(headers.checked && rows[0][i]) || tr(`Column ${i+1}`, `Столбец ${i+1}`);
+          select.add(new Option(label,String(i)));
+        }
         if([...select.options].some(option=>option.value===old))select.value=old;
       }
       if(bodySelect.value==='' && width>1 && !bodySelect.dataset.chosen)bodySelect.value='1';
-      if(!rows.length){preview.append(element('p','exchange-help','Предпросмотр появится здесь.'));return;}
-      const caption=element('p','exchange-help',`${Math.max(0,count)} строк · ${width} столбцов. Показаны первые 5 строк.`);
+      if(!rows.length){preview.append(element('p','exchange-help',tr('Your preview will appear here.', 'Предпросмотр появится здесь.')));return;}
+      const caption=element('p','exchange-help',tr(`${count} ${count === 1 ? 'row' : 'rows'} · ${width} ${width === 1 ? 'column' : 'columns'}. Previewing up to 5 rows.`, `${Math.max(0,count)} строк · ${width} столбцов. Показаны первые 5 строк.`));
       const table=element('table','exchange-table');
       rows.slice(0,headers.checked?6:5).forEach((row,index)=>{
-        const tr=document.createElement('tr');
-        for(let i=0;i<width;i++)tr.append(element(headers.checked&&index===0?'th':'td','',row[i]||'—'));
-        table.append(tr);
+        const previewRow=document.createElement('tr');
+        for(let i=0;i<width;i++)previewRow.append(element(headers.checked&&index===0?'th':'td','',row[i]||'—'));
+        table.append(previewRow);
       });preview.append(caption,table);
     }
     bodySelect.addEventListener('change',()=>bodySelect.dataset.chosen='1');
@@ -174,7 +178,7 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
       try{
         if(!current())return;
         const selected=file.files[0];if(!selected)return;
-        if(selected.size>64000000)throw new Error('Файл больше 64 МБ. Выберите меньшую копию.');
+        if(selected.size>64000000)throw new Error(tr('This file exceeds 64 MB. Choose a smaller file.', 'Файл больше 64 МБ. Выберите меньшую копию.'));
         if(/\.(svg|png|jpe?g|webp)$/i.test(selected.name)){
           let restored;
           try{restored=await readBoardFile(selected);}catch(error){
@@ -184,32 +188,32 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
             const {imageObject}=await import('./media.js');if(!current())return;
             const object=await imageObject(selected,getViewportCenter());
             if(!current())return;
-            await store.send({type:'batch',changes:[{action:'create',object}]});if(!current())return;close();fit();toast('Изображение добавлено на доску.');return;
+            await store.send({type:'batch',changes:[{action:'create',object}]});if(!current())return;close();fit();toast(tr('Image added to the board.', 'Изображение добавлено на доску.'));return;
           }
           if(!current())return;
-          if(!confirm('Восстановить доску из изображения? Текущая доска будет заменена. Сначала сохраните её копию.'))return;
+          if(!confirm(tr('Restore the board from this image? This replaces the current board. Save a copy first.', 'Восстановить доску из изображения? Текущая доска будет заменена. Сначала сохраните её копию.')))return;
           if(!current())return;
-          await importBoard(restored,revision);if(!current())return;close();fit();toast('Доска восстановлена. Все элементы можно редактировать.');return;
+          await importBoard(restored,revision);if(!current())return;close();fit();toast(tr('Board restored. You can now edit the objects.', 'Доска восстановлена. Все элементы можно редактировать.'));return;
         }
-        if(selected.size>4000000)throw new Error('Текстовый файл больше 4 МБ. Выберите меньшую копию.');
+        if(selected.size>4000000)throw new Error(tr('This text file exceeds 4 MB. Choose a smaller file.', 'Текстовый файл больше 4 МБ. Выберите меньшую копию.'));
         const text=await selected.text();
         if(!current())return;
         if(selected.name.toLowerCase().endsWith('.json')) {
-          const parsed=JSON.parse(text);
+          const parsed=readJSON(text);
           if(parsed?.format==='meetbot-tasks'){
             meeting=parseTasks(parsed);meetingRevision=revision;
             const plan=planTasks(meeting,store.getState(),getViewportCenter());
             preview.replaceChildren();error.textContent='';settings.hidden=true;headersLabel.hidden=true;insertTable.hidden=true;
             input.value='';input.hidden=true;
-            preview.append(element('p','exchange-help',`Новых: ${plan.changes.length}. Уже есть: ${plan.duplicates.length}. Изменены: ${plan.conflicts.length}. Текущая доска сохраняется. Размещение справа от объектов.`));
+            preview.append(element('p','exchange-help',tr(`${plan.changes.length} new · ${plan.duplicates.length} already on the board · ${plan.conflicts.length} changed. New tasks go to the right of existing objects.`, `Новых: ${plan.changes.length}. Уже есть: ${plan.duplicates.length}. Изменены: ${plan.conflicts.length}. Текущая доска сохраняется. Размещение справа от объектов.`)));
             for(const task of meeting)preview.append(element('p','meeting-preview',taskText(task)));
-            if(plan.conflicts.length)error.textContent='Изменённые задачи: '+plan.conflicts.join(', ')+'. Ничего не заменяем. Импорт остановлен.';
-            apply.textContent=`Добавить задачи · ${plan.changes.length}`;apply.disabled=!!plan.conflicts.length||!plan.changes.length;return;
+            if(plan.conflicts.length)error.textContent=tr('Changed tasks: ', 'Изменённые задачи: ')+plan.conflicts.join(', ')+tr('. Import stopped. Nothing was replaced.', '. Ничего не заменяем. Импорт остановлен.');
+            apply.textContent=tr(`Add tasks · ${plan.changes.length}`, `Добавить задачи · ${plan.changes.length}`);apply.disabled=!!plan.conflicts.length||!plan.changes.length;return;
           }
-          const board=validateBoard(text);
-          if(!confirm('Заменить текущую доску содержимым файла? Сохраните текущую доску перед заменой.'))return;
+          const board=validateBoardData(parsed);
+          if(!confirm(tr('Replace the current board with the contents of this file? Save a copy of the current board first.', 'Заменить текущую доску содержимым файла? Сохраните текущую доску перед заменой.')))return;
           if(!current())return;
-          await importBoard(board,revision);if(!current())return;close();fit();toast('Доска восстановлена из файла');return;
+          await importBoard(board,revision);if(!current())return;close();fit();toast(tr('Board restored from file', 'Доска восстановлена из файла'));return;
         }
         input.value=text;render();
       }catch(e){if(!current())return;meeting=null;apply.disabled=true;error.textContent=e.message;}
@@ -218,28 +222,28 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
     dialog.append(help,input,headersLabel,settings,preview,error,footer);render();input.focus();
   }
   function openExport() {
-    shell('Сохранить результат');
-    dialog.append(element('p','exchange-help','JSON сохраняет все объекты и связи. SVG — векторное изображение, PNG — растровое. Оба изображения содержат исходную доску: импортируйте их обратно в Meluet, чтобы продолжить редактирование. CSV — итоги голосования.'));
+    shell(tr('Export board', 'Сохранить результат'));
+    dialog.append(element('p','exchange-help',tr('JSON keeps all objects and connections. SVG and PNG exports also include the board data, so you can import either image into Meluet and keep editing. CSV saves the voting results.', 'JSON сохраняет все объекты и связи. SVG — векторное изображение, PNG — растровое. Оба изображения содержат исходную доску: импортируйте их обратно в Meluet, чтобы продолжить редактирование. CSV — итоги голосования.')));
     const boardId=store.getBoardId?.(),offered=captureExportSnapshot(store,{allowPending:true,boardId}),failureCount=getWriteFailures();
     const actions=element('div','exchange-export-actions');
     const status=element('p','exchange-error');status.setAttribute('role','status');status.dataset.exportStatus='';
     const choices=element('div','exchange-export-actions');
     const blocked=()=>Boolean(store.hasPending?.()||hasLocalEdits()||!canConfirm()||getWriteFailures()!==failureCount);
     let selected=blocked()?null:offered,cached=false,waitingUntil=0,busy=false,notice='',progress='';
-    const wait=button('Дождаться подтверждения',()=>{selected=null;cached=false;notice='';waitingUntil=Date.now()+5000;refresh();});wait.dataset.exportWait='';
-    const saved=button(`Полученная версия ${offered.revision}`,()=>{selected=offered;cached=true;waitingUntil=0;notice='';refresh();});saved.dataset.exportCached='';
+    const wait=button(tr('Wait for changes to save', 'Дождаться подтверждения'),()=>{selected=null;cached=false;notice='';waitingUntil=Date.now()+5000;refresh();});wait.dataset.exportWait='';
+    const saved=button(tr(`Use version ${offered.revision}`, `Полученная версия ${offered.revision}`),()=>{selected=offered;cached=true;waitingUntil=0;notice='';refresh();});saved.dataset.exportCached='';
     choices.append(wait,saved);
     function refresh(){
       const changed=store.getBoardId?.()!==boardId,pending=blocked();
       if(getWriteFailures()!==failureCount)waitingUntil=0;
       if(!cached&&pending)selected=null;
       if(!changed&&waitingUntil&&!pending){selected=captureExportSnapshot(store,{hasLocalEdits,boardId});waitingUntil=0;}
-      if(waitingUntil&&Date.now()>=waitingUntil){waitingUntil=0;notice='Подтверждение пока не получено. Можно повторить ожидание или выбрать полученную версию.';}
-      const message=changed?'Выбрана другая доска. Закройте окно и откройте экспорт заново.':busy?(progress||'Подготовка файла…'):notice||(
-        cached?`«${selected.board.title}», полученная версия ${selected.revision}. Ожидающие правки и локальные черновики в файл не входят.`:
-        selected?`«${selected.board.title}», версия ${selected.revision}. Выберите формат.`:
-        getWriteFailures()!==failureCount?'Правка отклонена. Ожидание не означает сохранение: проверьте черновик. Можно явно выгрузить полученную версию.':
-        waitingUntil?'Ждём подтверждения правок, не дольше 5 секунд…':'Не все правки подтверждены. Дождитесь сохранения или явно выберите последнюю полученную версию.');
+      if(waitingUntil&&Date.now()>=waitingUntil){waitingUntil=0;notice=tr('Still waiting for confirmation. Try again or choose the last confirmed version.', 'Подтверждение пока не получено. Можно повторить ожидание или выбрать полученную версию.');}
+      const message=changed?tr('You switched boards. Close this window and open Export again.', 'Выбрана другая доска. Закройте окно и откройте экспорт заново.'):busy?(progress||tr('Preparing file…', 'Подготовка файла…')):notice||(
+        cached?tr(`"${selected.board.title}", confirmed version ${selected.revision}. This export excludes pending edits and local drafts.`, `«${selected.board.title}», полученная версия ${selected.revision}. Ожидающие правки и локальные черновики в файл не входят.`):
+        selected?tr(`"${selected.board.title}", version ${selected.revision}. Choose a format.`, `«${selected.board.title}», версия ${selected.revision}. Выберите формат.`):
+        getWriteFailures()!==failureCount?tr('The server rejected an edit. Check your draft. You can still export the last confirmed version.', 'Правка отклонена. Ожидание не означает сохранение: проверьте черновик. Можно явно выгрузить полученную версию.'):
+        waitingUntil?tr('Waiting up to 5 seconds for edits to save…', 'Ждём подтверждения правок, не дольше 5 секунд…'):tr('Some edits are still pending. Wait for them to save or choose the last confirmed version.', 'Не все правки подтверждены. Дождитесь сохранения или явно выберите последнюю полученную версию.'));
       // Avoid feeding the shared permission observer with unchanged text nodes.
       if(status.textContent!==message)status.textContent=message;
       wait.disabled=changed||busy||Boolean(waitingUntil);saved.disabled=changed||busy;
@@ -249,19 +253,19 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
     async function run(action){
       if(busy)return;
       try{
-        if(store.getBoardId?.()!==boardId)throw Error('Выбрана другая доска. Откройте экспорт заново.');
-        if(!selected||!cached&&blocked())throw Error('Не все правки подтверждены. Выберите, какую версию сохранить.');
+        if(store.getBoardId?.()!==boardId)throw Error(tr('You switched boards. Open Export again.', 'Выбрана другая доска. Откройте экспорт заново.'));
+        if(!selected||!cached&&blocked())throw Error(tr('Some edits are still pending. Choose a version to export.', 'Не все правки подтверждены. Выберите, какую версию сохранить.'));
         const snapshot=selected;busy=true;notice='';progress='';refresh();await action(snapshot.board);
-        notice=`Файл подготовлен из версии ${snapshot.revision}${cached?' без ожидающих правок':''}. Проверьте загрузки браузера.`;
+        notice=tr(`Exported version ${snapshot.revision}${cached?' without pending edits':''}. Check your browser's downloads.`, `Файл подготовлен из версии ${snapshot.revision}${cached?' без ожидающих правок':''}. Проверьте загрузки браузера.`);
       }catch(e){notice=e.message;}finally{busy=false;progress='';refresh();}
     }
-    actions.append(button('Доска · JSON',()=>run(board=>downloadFile('doska.json',serializeBoard(board)))),button('Итоги · CSV',()=>run(board=>downloadFile('itogi.csv',toCSV(resultsCSVRows(board)),'text/csv'))));
-    actions.append(button('Изображение · PNG',()=>run(renderBoardPNG)));
-    actions.append(button('Вектор · SVG',()=>run(renderBoardSVG)));
-    const pdf=frames=>run(async board=>{const {renderBoardPDF}=await import('./pdfexport.js');await renderBoardPDF(board,{frames,onProgress:(i,n)=>{progress=`Подготовка PDF: ${i} из ${n}`;refresh();}});});
-    actions.append(button('Вся доска · PDF',()=>pdf(false)),button('Кадры · PDF',()=>pdf(true)));
+    actions.append(button(tr('Board · JSON', 'Доска · JSON'),()=>run(board=>downloadFile(tr('board.json', 'doska.json'),serializeBoard(board)))),button(tr('Voting results · CSV', 'Итоги · CSV'),()=>run(board=>downloadFile(tr('votes.csv', 'itogi.csv'),toCSV(resultsCSVRows(board)),'text/csv'))));
+    actions.append(button(tr('Image · PNG', 'Изображение · PNG'),()=>run(renderBoardPNG)));
+    actions.append(button(tr('Vector image · SVG', 'Вектор · SVG'),()=>run(renderBoardSVG)));
+    const pdf=frames=>run(async board=>{const {renderBoardPDF}=await import('./pdfexport.js');await renderBoardPDF(board,{frames,onProgress:(i,n)=>{progress=tr(`Preparing PDF page ${i} of ${n}`, `Подготовка PDF: ${i} из ${n}`);refresh();}});});
+    actions.append(button(tr('Entire board · PDF', 'Вся доска · PDF'),()=>pdf(false)),button(tr('Frames · PDF', 'Кадры · PDF'),()=>pdf(true)));
     for(const control of actions.children)control.dataset.exportFormat='';
-    dialog.append(element('p','exchange-help','PDF сохраняет видимые объекты как изображения. Каждый кадр — отдельная страница, в порядке сверху вниз и слева направо. Максимум 50 страниц. Для редактирования сохраните JSON.'));
+    dialog.append(element('p','exchange-help',tr('PDF captures visible objects as images. When you export frames, each gets its own page, ordered from top to bottom and left to right. The limit is 50 pages. Save a JSON copy for editing.', 'PDF сохраняет видимые объекты как изображения. Каждый кадр — отдельная страница, в порядке сверху вниз и слева направо. Максимум 50 страниц. Для редактирования сохраните JSON.')));
     dialog.append(status,choices,actions);refresh();exportTimer=setInterval(refresh,100);
   }
   return {openImport,openExport,openTable:openImport,destroy(){exchangeSession++;window.removeEventListener('meluet-board',invalidateImport);stopExportWatch();dialog.remove();}};
@@ -274,23 +278,28 @@ function labelled(text,control){const label=element('label','exchange-field',tex
 export function serializeBoard(board){return JSON.stringify({format:'sbor-board',version:1,exportedAt:new Date().toISOString(),board},null,2);}
 export function resultsCSVRows(state){
   const results=votingResults(state);
-  return [['Место','Идея','Голоса'],...results.map((o,i)=>[i&&o.count===results[i-1].count?'=':i+1,o.text||'Стикер без текста',o.count])];
+  return [[tr('Rank', 'Место'),tr('Idea', 'Идея'),tr('Votes', 'Голоса')],...results.map((o,i)=>[i&&o.count===results[i-1].count?'=':i+1,o.text||tr('Empty sticky note', 'Стикер без текста'),o.count])];
+}
+function readJSON(source){
+  try{return JSON.parse(source);}catch{throw new Error(tr('Invalid JSON. Choose a board file exported from Meluet.', 'JSON повреждён. Выберите файл доски, сохранённый в этом приложении.'));}
 }
 export function validateBoard(source){
-  let data;try{data=typeof source==='string'?JSON.parse(source):source;}catch{throw new Error('JSON повреждён. Выберите файл доски, сохранённый в этом приложении.');}
-  if(data?.format && (data.format!=='sbor-board'||data.version!==1))throw new Error('Неизвестный формат доски. Нужен JSON версии 1 из этого приложения.');
+  return validateBoardData(typeof source==='string'?readJSON(source):source);
+}
+function validateBoardData(data){
+  if(data?.format && (data.format!=='sbor-board'||data.version!==1))throw new Error(tr('Unknown board format. Use a version 1 JSON file from Meluet.', 'Неизвестный формат доски. Нужен JSON версии 1 из этого приложения.'));
   const board=data?.format?data.board:data;
-  if(!board||typeof board.title!=='string'||!board.title.trim()||board.title.length>160||!board.objects||Array.isArray(board.objects)||typeof board.objects!=='object')throw new Error('В файле отсутствуют название или объекты доски.');
-  if(Object.keys(board.objects).length>3000)throw new Error('Слишком много объектов в файле.');
+  if(!board||typeof board.title!=='string'||!board.title.trim()||board.title.length>160||!board.objects||Array.isArray(board.objects)||typeof board.objects!=='object')throw new Error(tr('The file is missing the board title or objects.', 'В файле отсутствуют название или объекты доски.'));
+  if(Object.keys(board.objects).length>3000)throw new Error(tr('The file contains more than 3,000 objects.', 'Слишком много объектов в файле.'));
   for(const [id,o] of Object.entries(board.objects)){
-    if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)||!o||o.id!==id||!['sticky','text','matrix','edge','table','shape','layer','task'].includes(o.type))throw new Error('В файле есть неизвестный объект.');
-    if('frameFit'in o&&(o.type!=='shape'||o.shape!=='frame'||typeof o.frameFit!=='boolean'))throw Error('Некорректный режим охвата кадра.');
-    if(o.type==='layer'){if(typeof o.name!=='string'||!o.name.trim()||typeof o.visible!=='boolean'||typeof o.locked!=='boolean')throw Error('\u041f\u043e\u0432\u0440\u0435\u0436\u0434\u0451\u043d \u0441\u043b\u043e\u0439.');continue;}
-    if(o.type==='edge'){if(!validBoxPort(o.fromPort)||!validBoxPort(o.toPort))throw Error('Повреждён порт привязки связи.');if(o.from===o.to||!board.objects[o.from]||!board.objects[o.to]||board.objects[o.from].type==='edge'||board.objects[o.to].type==='edge')throw new Error('Связь указывает на отсутствующий объект.');}
-    else if(!['x','y','w','h'].every(key=>Number.isFinite(o[key]))||o.w<2||o.h<2||typeof o.text!=='string')throw new Error('У объекта повреждены размер, положение или текст.');
+    if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)||!o||o.id!==id||!['sticky','text','matrix','edge','table','shape','layer','task'].includes(o.type))throw new Error(tr('The file contains an unknown object.', 'В файле есть неизвестный объект.'));
+    if('frameFit'in o&&(o.type!=='shape'||o.shape!=='frame'||typeof o.frameFit!=='boolean'))throw Error(tr('A frame has an invalid fit setting.', 'Некорректный режим охвата кадра.'));
+    if(o.type==='layer'){if(typeof o.name!=='string'||!o.name.trim()||typeof o.visible!=='boolean'||typeof o.locked!=='boolean')throw Error(tr('The file contains an invalid layer.', 'Повреждён слой.'));continue;}
+    if(o.type==='edge'){if(!validBoxPort(o.fromPort)||!validBoxPort(o.toPort))throw Error(tr('A connector has an invalid attachment point.', 'Повреждён порт привязки связи.'));if(o.from===o.to||!board.objects[o.from]||!board.objects[o.to]||board.objects[o.from].type==='edge'||board.objects[o.to].type==='edge')throw new Error(tr('A connector points to a missing object.', 'Связь указывает на отсутствующий объект.'));}
+    else if(!['x','y','w','h'].every(key=>Number.isFinite(o[key]))||o.w<2||o.h<2||typeof o.text!=='string')throw new Error(tr('An object has an invalid size, position or text.', 'У объекта повреждены размер, положение или текст.'));
     if(o.type==='task')validateTask(o);
-    if(o.type==='shape'&&(!/^[a-z][a-z0-9_-]{0,80}$/.test(o.shape)||o.points&&(!Array.isArray(o.points)||o.points.length<2||o.points.length>1024||o.points.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>1)))))throw new Error('У фигуры повреждены форма или точки.');
-    if('rotation'in o&&(!Number.isFinite(o.rotation)||Math.abs(o.rotation)>360))throw new Error('У объекта повреждён угол поворота.');
+    if(o.type==='shape'&&(!/^[a-z][a-z0-9_-]{0,80}$/.test(o.shape)||o.points&&(!Array.isArray(o.points)||o.points.length<2||o.points.length>1024||o.points.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>1)))))throw new Error(tr('A shape has an invalid type or points.', 'У фигуры повреждены форма или точки.'));
+    if('rotation'in o&&(!Number.isFinite(o.rotation)||Math.abs(o.rotation)>360))throw new Error(tr('An object has an invalid rotation angle.', 'У объекта повреждён угол поворота.'));
   }
   return board;
 }
@@ -325,7 +334,7 @@ export async function boardSVG(board){
   const {createShapeSVG,connectorGeometry}=await import('./shapes.js');
   const {objectBounds}=await import('./studio.js');
   const icons=await iconsForExport();const {visibleObjects}=await import('./layers.js');const objects=visibleObjects(board),nodes=objects.filter(o=>o.type!=='edge');
-  if(!nodes.length)throw Error('На доске пока нет видимых объектов для изображения.');
+  if(!nodes.length)throw Error(tr('Make at least one object visible before exporting an image.', 'На доске пока нет видимых объектов для изображения.'));
   const b=objectBounds(nodes),edgeGeometry=new Map();let x=b.x-48,y=b.y-48,right=b.x+b.w+48,bottom=b.y+b.h+48;
   for(const o of objects.filter(o=>o.type==='edge')){const g=connectorGeometry(o,board.objects);if(g){edgeGeometry.set(o.id,g);const r=g.bounds;x=Math.min(x,r.x-48);y=Math.min(y,r.y-48);right=Math.max(right,r.x+r.w+48);bottom=Math.max(bottom,r.y+r.h+48);}}
   const w=right-x,h=bottom-y,root=svgNode('svg',{xmlns:SVGNS,viewBox:`${x} ${y} ${w} ${h}`,width:w,height:h});
@@ -358,7 +367,7 @@ export async function boardSVG(board){
       const lines=taskLines(o),meta=lines.slice(o.taskDescription?3:2);
       text(group,lines[0],o.x+16,o.y+12,o.w-32,24,13,o.ink||'#424b3d');
       text(group,o.text,o.x+16,o.y+40,o.w-32,50,19,o.ink||'#252431','left',650);
-      text(group,o.taskDescription||'Описание не добавлено',o.x+16,o.y+98,o.w-32,56,14,o.ink||'#424b3d');
+      text(group,o.taskDescription||tr('No description', 'Описание не добавлено'),o.x+16,o.y+98,o.w-32,56,14,o.ink||'#424b3d');
       text(group,meta.join('\n'),o.x+16,o.y+166,o.w-32,Math.max(20,o.h-182),13,o.ink||'#424b3d');continue;
     }
     if(o.type==='matrix'){
@@ -366,8 +375,8 @@ export async function boardSVG(board){
       text(group,o.text,o.x+40,o.y+16,o.w-80,38,24,o.ink||'#252431','left',600);
       const gx=o.x+40,gy=o.y+65,gw=o.w-64,gh=o.h-104;
       group.append(svgNode('path',{d:`M${gx} ${gy}V${gy+gh}H${gx+gw}`,fill:'none',stroke:'#898a9e','stroke-width':1.6}),svgNode('path',{d:`M${gx+gw/2} ${gy}V${gy+gh}M${gx} ${gy+gh/2}H${gx+gw}`,stroke:'#aaaabc','stroke-dasharray':'4 3',fill:'none'}));
-      [['Быстрые победы',0,0],['Большие проекты',1,0],['Мелкие задачи',0,1],['Отложить',1,1]].forEach(([v,xx,yy])=>text(group,v,gx+xx*gw/2+17,gy+yy*gh/2+12,gw/2-34,34,12,'#58576c','left',600));
-      text(group,'Затраты →',o.x+o.w*.46,o.y+o.h-26,130,24,13,'#535269');const ax=svgNode('g',{transform:`translate(${o.x+18} ${o.y+o.h*.6}) rotate(-90)`});text(ax,'Эффект ↑',0,0,150,22,13,'#535269');group.append(ax);continue;
+      [[tr('Quick wins', 'Быстрые победы'),0,0],[tr('Major projects', 'Большие проекты'),1,0],[tr('Small tasks', 'Мелкие задачи'),0,1],[tr('Defer', 'Отложить'),1,1]].forEach(([v,xx,yy])=>text(group,v,gx+xx*gw/2+17,gy+yy*gh/2+12,gw/2-34,34,12,'#58576c','left',600));
+      text(group,tr('Effort →', 'Затраты →'),o.x+o.w*.46,o.y+o.h-26,130,24,13,'#535269');const ax=svgNode('g',{transform:`translate(${o.x+18} ${o.y+o.h*.6}) rotate(-90)`});text(ax,tr('Impact ↑', 'Эффект ↑'),0,0,150,22,13,'#535269');group.append(ax);continue;
     }
     if(o.type==='table'){
       const {tableRows}=await import('./tableops.js');const {formatCell,fieldAt}=await import('./tabletypes.js');const rows=tableRows(o).map(r=>r.cells),cols=Math.max(...rows.map(r=>r.length)),cw=o.w/cols,ch=o.h/rows.length;
@@ -379,9 +388,9 @@ export async function boardSVG(board){
         group.append(svgNode('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:'#edf0e7',stroke:'#bbc9d3'}));
         const laneWidth=o.w/Math.max(1,lanes.size);let lane=0;
         for(const [name,items]of lanes){const xx=o.x+lane++*laneWidth+10;
-          text(group,(name||'Без значения')+' · '+items.length,xx,o.y+10,laneWidth-20,28,16,o.ink||'#29372d','left',600);
+          text(group,(name||tr('No value', 'Без значения'))+' · '+items.length,xx,o.y+10,laneWidth-20,28,16,o.ink||'#29372d','left',600);
           const cardHeight=Math.min(150,Math.max(40,(o.h-56)/Math.max(1,items.length)-8));
-          items.forEach((row,i)=>{const yy=o.y+46+i*(cardHeight+8);group.append(svgNode('rect',{x:xx,y:yy,width:laneWidth-20,height:cardHeight,rx:5,fill:'#fff',stroke:'#b8c2ae'}));const fields=row.map((v,c)=>c===by?null:(rows[0][c]||'Столбец '+(c+1))+': '+formatCell(o,c,v)).filter(v=>v!==null);text(group,fields.join('\n'),xx+9,yy+8,laneWidth-38,cardHeight-16,o.fontSize||14,o.ink||'#29372d');});
+          items.forEach((row,i)=>{const yy=o.y+46+i*(cardHeight+8);group.append(svgNode('rect',{x:xx,y:yy,width:laneWidth-20,height:cardHeight,rx:5,fill:'#fff',stroke:'#b8c2ae'}));const fields=row.map((v,c)=>c===by?null:(rows[0][c]||tr('Column ', 'Столбец ')+(c+1))+': '+formatCell(o,c,v)).filter(v=>v!==null);text(group,fields.join('\n'),xx+9,yy+8,laneWidth-38,cardHeight-16,o.fontSize||14,o.ink||'#29372d');});
         }continue;
       }
       rows.forEach((r,ri)=>{for(let ci=0;ci<cols;ci++){const xx=o.x+ci*cw,yy=o.y+ri*ch;group.append(svgNode('rect',{x:xx,y:yy,width:cw,height:ch,fill:ri===0?o.fill||'#abdafa':'#fff',stroke:o.stroke||'#d6dfe4','stroke-width':1}));text(group,ri===0?r[ci]||'':formatCell(o,ci,r[ci]||''),xx+13,yy+11,cw-26,ch-16,o.fontSize||13,o.ink||'#252431','left',ri===0?600:400);}});continue;
@@ -394,7 +403,7 @@ export async function boardSVG(board){
   }
   return {source:new XMLSerializer().serializeToString(root),width:w,height:h};
 }
-export async function renderBoardSVG(board){const {source}=await boardSVG(board);downloadFile('doska.svg',source,'image/svg+xml');}
+export async function renderBoardSVG(board){const {source}=await boardSVG(board);downloadFile(tr('board.svg', 'doska.svg'),source,'image/svg+xml');}
 function crc32(bytes){let crc=-1;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
 function pngMetadata(bytes,source){
   const head=new TextEncoder().encode('meluet-board\0\0\0\0\0'),content=new TextEncoder().encode(source),data=new Uint8Array(head.length+content.length);data.set(head);data.set(content,head.length);
@@ -404,22 +413,22 @@ function pngMetadata(bytes,source){
 export async function renderBoardPNG(board){
   const{source,width,height}=await boardSVG(board),scale=Math.min(2,8192/Math.max(width,height),Math.sqrt(24000000/(width*height))),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(width*scale));canvas.height=Math.max(1,Math.ceil(height*scale));
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);
-  try{const img=new Image();img.src=url;await img.decode();const ctx=canvas.getContext('2d');if(!ctx)throw Error('Не удалось создать изображение.');ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!blob)throw Error('Не удалось создать PNG. Повторите позже.');
-    const bytes=pngMetadata(new Uint8Array(await blob.arrayBuffer()),serializeBoard(board));downloadFile('doska.png',new Blob([bytes],{type:'image/png'}),'image/png');
+  try{const img=new Image();img.src=url;await img.decode();const ctx=canvas.getContext('2d');if(!ctx)throw Error(tr('Could not create the image.', 'Не удалось создать изображение.'));ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!blob)throw Error(tr('Could not create the PNG. Try again later.', 'Не удалось создать PNG. Повторите позже.'));
+    const bytes=pngMetadata(new Uint8Array(await blob.arrayBuffer()),serializeBoard(board));downloadFile(tr('board.png', 'doska.png'),new Blob([bytes],{type:'image/png'}),'image/png');
   }finally{URL.revokeObjectURL(url);}
 }
 export async function readBoardFile(file){
-  if(file.size>64000000)throw Error('Файл больше 64 МБ. Выберите меньший файл.');
+  if(file.size>64000000)throw Error(tr('This file exceeds 64 MB. Choose a smaller file.', 'Файл больше 64 МБ. Выберите меньший файл.'));
   const ext=file.name.toLowerCase();
-  if(ext.endsWith('.svg')){const xml=new DOMParser().parseFromString(await file.text(),'image/svg+xml');if(xml.querySelector('parsererror'))throw Error('SVG повреждён.');const meta=xml.querySelector('metadata[id="meluet-board"],metadata[id="svod-board"]');if(!meta)throw Error('В SVG нет объектов доски. Нужен экспорт Meluet.');return validateBoard(meta.textContent);}
-  if(ext.endsWith('.png')){const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length<20||bytes[0]!==137||bytes[1]!==80||bytes[2]!==78||bytes[3]!==71)throw Error('PNG повреждён.');
+  if(ext.endsWith('.svg')){const xml=new DOMParser().parseFromString(await file.text(),'image/svg+xml');if(xml.querySelector('parsererror'))throw Error(tr('This SVG is damaged.', 'SVG повреждён.'));const meta=xml.querySelector('metadata[id="meluet-board"],metadata[id="svod-board"]');if(!meta)throw Error(tr('This SVG has no board data. Choose an SVG exported from Meluet.', 'В SVG нет объектов доски. Нужен экспорт Meluet.'));return validateBoard(meta.textContent);}
+  if(ext.endsWith('.png')){const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length<20||bytes[0]!==137||bytes[1]!==80||bytes[2]!==78||bytes[3]!==71)throw Error(tr('This PNG is damaged.', 'PNG повреждён.'));
     const view=new DataView(bytes.buffer);let offset=8;
-    while(offset+12<=bytes.length){const size=view.getUint32(offset);if(size>bytes.length-offset-12)throw Error('Некорректная длина PNG.');const type=new TextDecoder().decode(bytes.subarray(offset+4,offset+8)),payload=bytes.subarray(offset+8,offset+8+size);
+    while(offset+12<=bytes.length){const size=view.getUint32(offset);if(size>bytes.length-offset-12)throw Error(tr('Invalid PNG chunk length.', 'Некорректная длина PNG.'));const type=new TextDecoder().decode(bytes.subarray(offset+4,offset+8)),payload=bytes.subarray(offset+8,offset+8+size);
       if(type==='iTXt'){const zero=payload.indexOf(0),key=new TextDecoder().decode(payload.subarray(0,zero));if(key==='meluet-board'||key==='svod-board'){
-        if(crc32(bytes.subarray(offset+4,offset+8+size))!==view.getUint32(offset+8+size))throw Error('Данные доски в PNG повреждены.');
-        if(zero<0||payload[zero+1]!==0)throw Error('Сжатые метаданные не поддерживаются.');let pos=zero+3;for(let i=0;i<2;i++){const end=payload.indexOf(0,pos);if(end<0)throw Error('Метаданные PNG повреждены.');pos=end+1;}return validateBoard(new TextDecoder('utf-8',{fatal:true}).decode(payload.subarray(pos)));}}
+        if(crc32(bytes.subarray(offset+4,offset+8+size))!==view.getUint32(offset+8+size))throw Error(tr('The board data in this PNG is damaged.', 'Данные доски в PNG повреждены.'));
+        if(zero<0||payload[zero+1]!==0)throw Error(tr('Meluet can\'t read compressed metadata.', 'Сжатые метаданные не поддерживаются.'));let pos=zero+3;for(let i=0;i<2;i++){const end=payload.indexOf(0,pos);if(end<0)throw Error(tr('The PNG metadata is damaged.', 'Метаданные PNG повреждены.'));pos=end+1;}return validateBoard(new TextDecoder('utf-8',{fatal:true}).decode(payload.subarray(pos)));}}
       offset+=size+12;
-    }const error=Error('В PNG нет объектов доски. Нужен экспорт Meluet.');error.code='no-board-metadata';throw error;
+    }const error=Error(tr('This PNG has no board data. Choose a PNG exported from Meluet.', 'В PNG нет объектов доски. Нужен экспорт Meluet.'));error.code='no-board-metadata';throw error;
   }return validateBoard(await file.text());
 }

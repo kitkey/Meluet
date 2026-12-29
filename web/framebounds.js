@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 /** Explicit frame ownership and opt-in viewport fitting. Never changes geometry. */
 import {visibleObjects} from './layers.js';
 import {objectBounds} from './studio.js';
@@ -9,7 +10,7 @@ export function frameMemberIds(board,id){
  return selected;
 }
 export function frameViewBounds(board,id,{raw=false}={}){
- const frame=board.objects[id];if(frame?.shape!=='frame')throw Error('Кадр больше не существует.');
+ const frame=board.objects[id];if(frame?.shape!=='frame')throw Error(tr('This frame no longer exists.', 'Кадр больше не существует.'));
  const base=raw?{x:frame.x,y:frame.y,w:frame.w,h:frame.h}:objectBounds([frame]);
  if(frame.frameFit!==true)return base;
  const ids=frameMemberIds(board,id),visible=visibleObjects(board),members=visible.filter(o=>ids.has(o.id)),nodes=members.filter(o=>o.type!=='edge');

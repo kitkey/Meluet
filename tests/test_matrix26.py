@@ -3,8 +3,18 @@ import sys,unittest,copy
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import engine
 from mcp_templates import build
+from language import language
 
 class MatrixTest(unittest.TestCase):
+    def setUp(self):
+        # These fixtures document the existing Russian number format.
+        self.addCleanup(language.reset, language.set('ru'))
+
+    def test_english_matrix(self):
+        self.addCleanup(language.reset, language.set('en'))
+        labels = {o['text'] for o in self.make()}
+        self.assertTrue({'Metric', '0.0', '20.0', '—', 'Раз'}.issubset(labels))
+
     def make(self,**params):
         s=dict(title='Нагрузка по дням',columns=['Пн','Вт','Ср'],rows=[{'label':'Раз','values':[0,None,20]}])
         s.update(params)

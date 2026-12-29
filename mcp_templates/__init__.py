@@ -5,6 +5,7 @@ from datetime import date
 import math
 import re
 import textwrap
+from language import tr
 
 PALETTE = ['#6250cf', '#168b88', '#df9246', '#c86188', '#477fba', '#8e9b46']
 INK = '#252431'
@@ -414,8 +415,8 @@ def _chart(spec,d):
 
 def build(kind,spec,prefix='mcp',title=None):
     if not isinstance(spec,dict):raise ValueError('spec must be an object')
-    d=Drawing(prefix,title or spec.get('title') or {'graph':'Сеть зависимостей','flowchart':'Схема процесса',
-              'mindmap':'Карта идей','roadmap':'Дорожная карта','chart':'Данные и решения','heatmap':'Тепловая карта','sequence':'Диаграмма последовательности'}.get(kind,'Meluet'))
+    d=Drawing(prefix,title or spec.get('title') or {'graph':tr('Dependency graph', 'Сеть зависимостей'),'flowchart':tr('Flowchart', 'Схема процесса'),
+              'mindmap':tr('Mind map', 'Карта идей'),'roadmap':tr('Roadmap', 'Дорожная карта'),'chart':tr('Data and decisions', 'Данные и решения'),'heatmap':tr('Heatmap', 'Тепловая карта'),'sequence':tr('Sequence diagram', 'Диаграмма последовательности')}.get(kind,'Meluet'))
     if kind in ('graph','flowchart'):_graph(spec,d)
     elif kind=='mindmap':_mindmap(spec,d)
     elif kind=='roadmap':_roadmap(spec,d)

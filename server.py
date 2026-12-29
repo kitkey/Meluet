@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import build_opener, ProxyHandler
 import webbrowser
+from language import localized_request, tr
 from sharing import Sharing, AccessError
 from versions import Versions
 import private_ideas
@@ -38,6 +39,9 @@ for stylesheet in ("notebook.css", "wireframes.css", "materials.css", "stories.c
 STATIC["/favicon.svg"] = ("favicon.svg", "image/svg+xml")
 STATIC["/tabler.json"] = ("tabler.json", "application/json; charset=utf-8")
 STATIC["/presets.json"] = ("presets.json", "application/json; charset=utf-8")
+STATIC["/presets.ru.json"] = ("presets.ru.json", "application/json; charset=utf-8")
+for module in ("i18n.js", "mind.js", "present.js"):
+    STATIC["/" + module] = (module, "text/javascript; charset=utf-8")
 STATIC['/pdfexport.js'] = ('pdfexport.js', 'text/javascript; charset=utf-8')
 STATIC['/clipboard.js'] = ('clipboard.js', 'text/javascript; charset=utf-8')
 STATIC["/Tabler.LICENSE.txt"] = ("Tabler.LICENSE.txt", "text/plain; charset=utf-8")
@@ -251,25 +255,25 @@ class Store:
         actor, name, color = (payload.get(k) for k in ("actor", "name", "color"))
         x, y = payload.get("x"), payload.get("y")
         if not isinstance(actor, str) or not 1 <= len(actor) <= 100:
-            raise ValueError("Некорректный участник")
+            raise ValueError(tr('Invalid participant', 'Некорректный участник'))
         if not isinstance(name, str) or len(name) > 60 or not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
-            raise ValueError("Некорректные данные участника")
+            raise ValueError(tr('Invalid participant details', 'Некорректные данные участника'))
         if not ((x is None and y is None) or (type(x) in (float, int) and type(y) in (float, int) and abs(x) <= 10000000 and abs(y) <= 10000000)):
-            raise ValueError("Некорректные координаты")
+            raise ValueError(tr('Invalid coordinates', 'Некорректные координаты'))
         presentation = payload.get('presentation')
         if presentation is not None:
             if (not isinstance(presentation, dict) or set(presentation) != {'active','frameId','sequence'} or
                     type(presentation['active']) is not bool or not isinstance(presentation['frameId'], str) or
                     type(presentation['sequence']) is not int or not 0 <= presentation['sequence'] <= 10**15):
-                raise ValueError('Некорректный показ.')
+                raise ValueError(tr('Invalid presentation settings.', 'Некорректный показ.'))
             frame = self.state['objects'].get(presentation['frameId'])
             if presentation['frameId'] and (not frame or frame.get('shape') != 'frame'):
-                raise ValueError('Кадр показа не найден.')
+                raise ValueError(tr('Presentation frame not found.', 'Кадр показа не найден.'))
         with self.changed:
             now = time.monotonic()
             self.peers = {k: v for k, v in self.peers.items() if now - v[0] < 6}
             if len(self.peers) >= 100 and actor not in self.peers:
-                raise ValueError("Слишком много участников")
+                raise ValueError(tr('Too many participants', 'Слишком много участников'))
             self.peers[actor] = (now, dict(actor=actor, name=name, color=color, x=x, y=y))
             if presentation is not None: self.peers[actor][1]['presentation'] = dict(presentation)
             return {"peers": [v[1] for v in self.peers.values()]}
@@ -292,11 +296,11 @@ class BoardCatalog:
 
     def get(self,key='default'):
         if key=='default':return self.default
-        if not isinstance(key,str) or not re.fullmatch(r'[a-f0-9]{32}',key):raise CatalogError('Некорректный номер доски.')
+        if not isinstance(key,str) or not re.fullmatch(r'[a-f0-9]{32}',key):raise CatalogError(tr('Invalid board ID.', 'Некорректный номер доски.'))
         with self.lock:
             if key not in self.loaded:
                 path=self.root/(key+'.json')
-                if not path.exists() and not path.with_suffix('.backup.json').exists():raise CatalogError('Доска не найдена.',404)
+                if not path.exists() and not path.with_suffix('.backup.json').exists():raise CatalogError(tr('Board not found.', 'Доска не найдена.'),404)
                 self.loaded[key]=Store(path)
             return self.loaded[key]
 
@@ -308,32 +312,32 @@ class BoardCatalog:
                     state=self.get(key).get()['state'];result.append({'id':key,'title':state['title'],
                         'revision':state['revision'],'objects':len(state['objects'])})
                 except (OSError,ValueError,RuntimeError) as exc:
-                    result.append({'id':key,'title':'Доска недоступна','revision':0,'objects':0,
+                    result.append({'id':key,'title':tr('Unavailable board', 'Доска недоступна'),'revision':0,'objects':0,
                                    'error':str(exc)[:300]})
         return {'boards':result,'default':'default'}
 
     def create(self,payload):
         import engine
         if not engine.identifier(payload.get('actor')) or not engine.identifier(payload.get('opId')):
-            raise CatalogError('Нужны actor и opId для безопасного создания.')
-        if set(payload)-{'actor','opId','title','sourceId','board'}:raise CatalogError('Неизвестное поле создания доски.')
+            raise CatalogError(tr('Provide actor and opId to create a board.', 'Нужны actor и opId для безопасного создания.'))
+        if set(payload)-{'actor','opId','title','sourceId','board'}:raise CatalogError(tr('Unknown field in the new board request.', 'Неизвестное поле создания доски.'))
         title=payload.get('title')
-        if not engine.title_valid(title):raise CatalogError('Название: 1–160 символов.')
-        if 'sourceId' in payload and 'board' in payload:raise CatalogError('Выберите источник либо готовую доску.')
+        if not engine.title_valid(title):raise CatalogError(tr('Enter a board name between 1 and 160 characters.', 'Название: 1–160 символов.'))
+        if 'sourceId' in payload and 'board' in payload:raise CatalogError(tr('Choose either an existing board or board data.', 'Выберите источник либо готовую доску.'))
         key=hashlib.sha256((payload['actor']+':'+payload['opId']).encode('utf8')).hexdigest()[:32]
         fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,allow_nan=False).encode('utf8')).hexdigest()
         with self.lock:
             path=self.root/(key+'.json')
             if key in self.loaded or path.exists() or path.with_suffix('.backup.json').exists():
                 stored=self.get(key)
-                if stored.state.get('_creation')!=fingerprint:raise CatalogError('opId уже использован для другой доски.',409)
+                if stored.state.get('_creation')!=fingerprint:raise CatalogError(tr('This opId was already used for a different board.', 'opId уже использован для другой доски.'),409)
                 return dict(stored.get(),id=key)
-            if len(self.ids())>=100:raise CatalogError('В рабочем пространстве допускается до 100 отдельных досок.')
+            if len(self.ids())>=100:raise CatalogError(tr('This workspace can hold up to 100 boards.', 'В рабочем пространстве допускается до 100 отдельных досок.'))
             board={'title':title,'objects':{}}
             if 'sourceId' in payload:
                 state=self.get(payload['sourceId']).get()['state'];board={k:state[k] for k in ('title','objects','voting')}
             elif 'board' in payload:
-                if not isinstance(payload['board'],dict):raise CatalogError('board должен содержать объект доски.')
+                if not isinstance(payload['board'],dict):raise CatalogError(tr('The board field must contain a board object.', 'board должен содержать объект доски.'))
                 board=dict(payload['board'])
             board['title']=title.strip()
             initial=engine.initial_state()
@@ -376,7 +380,7 @@ class Server(ThreadingHTTPServer):
 
     def board_store(self,query):
         values=parse_qs(query).get('board',['default'])
-        if len(values)!=1:raise CatalogError('Нужен один номер доски.')
+        if len(values)!=1:raise CatalogError(tr('Specify exactly one board ID.', 'Нужен один номер доски.'))
         return self.catalog.get(values[0]) if values[0]!='default' else self.store
 
 
@@ -431,6 +435,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
+    @localized_request
     def do_GET(self):
         if not self.permitted():
             return
@@ -439,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 token = parse_qs(parsed.query)['invite'][0]
                 who = self.server.sharing.identity(token)
-                if not self.server.sharing.data['enabled'] or who['role'] == 'owner': raise AccessError('Некорректное приглашение.')
+                if not self.server.sharing.data['enabled'] or who['role'] == 'owner': raise AccessError(tr('Invalid invitation.', 'Некорректное приглашение.'))
                 keep_owner = False
                 try: keep_owner = self.server.sharing.identity(self.server.sharing.credential(self.headers))['role'] == 'owner'
                 except AccessError: pass
@@ -480,13 +485,13 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self.reply(getattr(exc, 'status', 400), {'error': str(exc), 'code': 'ideas'})
             except (OSError, RuntimeError):
-                self.reply(503, {'error': 'Не удалось прочитать сбор идей. Повторите позже.', 'code': 'storage'})
+                self.reply(503, {'error': tr('Could not load the idea session. Try again later.', 'Не удалось прочитать сбор идей. Повторите позже.'), 'code': 'storage'})
         elif parsed.path == "/demo.json":
-            path = ROOT / "demo.json"
+            path = ROOT / tr("demo.json", "demo.ru.json")
             if path.is_file() and path.resolve().parent == ROOT:
                 self.reply(200, path.read_bytes())
             else:
-                self.reply(404, {"error": "Демонстрационная доска не найдена"})
+                self.reply(404, {"error": tr('Sample board not found', 'Демонстрационная доска не найдена')})
         elif parsed.path == "/api/state":
             try:
                 query = parse_qs(parsed.query)
@@ -498,7 +503,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 self.reply(getattr(exc,'status',400), {"error": str(exc) or "Invalid polling parameters"})
             except (OSError,RuntimeError):
-                self.reply(503,{'error':'Не удалось прочитать эту доску. Другие доски доступны в списке.','code':'storage'})
+                self.reply(503,{'error':tr('Could not open this board. You can still open another board from the list.', 'Не удалось прочитать эту доску. Другие доски доступны в списке.'),'code':'storage'})
         elif parsed.path in STATIC:
             filename, mime = STATIC[parsed.path]
             path = ROOT / "web" / filename
@@ -514,6 +519,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.reply(404, {"error": "Not found"})
 
+    @localized_request
     def do_POST(self):
         self.close_connection = True
         if not self.permitted(write=True):
@@ -554,9 +560,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if parsed.path == '/api/login':
                 supplied = payload.get('credential', '')
-                if not isinstance(supplied, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', supplied): raise AccessError('Некорректный ключ доступа.')
+                if not isinstance(supplied, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', supplied): raise AccessError(tr('Invalid access key.', 'Некорректный ключ доступа.'))
                 principal = self.server.sharing.identity(supplied)
-                if not self.server.sharing.data['enabled']: raise AccessError('Безопасный обмен ещё не включён.')
+                if not self.server.sharing.data['enabled']: raise AccessError(tr('Secure sharing is not enabled yet.', 'Безопасный обмен ещё не включён.'))
                 self._access_cookie = supplied
                 result = {'role': principal['role'], 'board': principal.get('board', 'default')}
             elif parsed.path == '/api/sharing':
@@ -574,13 +580,13 @@ class Handler(BaseHTTPRequestHandler):
             elif parsed.path == '/api/boards': result = self.server.catalog.create(payload)
             elif parsed.path == '/api/presence':
                 if payload.get('presentation') is not None and who['role'] not in ('owner', 'editor'):
-                    raise AccessError('Вести показ может редактор или владелец.')
+                    raise AccessError(tr('Only an editor or the owner can present.', 'Вести показ может редактор или владелец.'))
                 if not who.get('local') and who['role'] != 'owner': payload['actor'] = who['actor']
                 result = store.presence(payload)
             else: result = store.apply(self.server.sharing.operation(who, operation), wait=.25)
         except StoreBusy:
             # Do not call store.get(): it would wait on the same busy lock.
-            self.reply(503, {'error': 'Доска сохраняется. Повторите тот же запрос.', 'code': 'busy'})
+            self.reply(503, {'error': tr('The board is saving. Retry the same request.', 'Доска сохраняется. Повторите тот же запрос.'), 'code': 'busy'})
             return
         except AccessError as exc:
             self.reply(403, {'error': str(exc), 'code': 'access'}); return
@@ -591,19 +597,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         except PendingWrite:
             value = store.get()
-            value.update(error="Команда записана в журнал. Повторите тот же запрос для завершения сохранения.", code="pending")
+            value.update(error=tr('The request is in the journal. Retry the same request to finish saving.', 'Команда записана в журнал. Повторите тот же запрос для завершения сохранения.'), code="pending")
             self.reply(503, value)
             return
         except OSError:
             value = store.get()
-            value.update(error="Не удалось сохранить доску. Изменение не применено. Проверьте свободное место и права доступа к папке данных.", code="storage")
+            value.update(error=tr('Could not save your change. Check disk space and write access to the data folder.', 'Не удалось сохранить доску. Изменение не применено. Проверьте свободное место и права доступа к папке данных.'), code="storage")
             self.reply(507, value)
             return
         self.reply(200, result)
 
     def access(self, parsed):
         values = parse_qs(parsed.query).get('board', ['default'])
-        if len(values) != 1: raise CatalogError('Нужен один номер доски.')
+        if len(values) != 1: raise CatalogError(tr('Specify exactly one board ID.', 'Нужен один номер доски.'))
         board = values[0]
         token = self.server.sharing.credential(self.headers)
         who = {'role': 'anonymous'}

@@ -8,6 +8,9 @@ import sys
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, Request, build_opener
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +38,38 @@ def local_server(data):
 
 
 class PodcastTest(unittest.TestCase):
+    def test_ui_language_does_not_change_board_data(self):
+        # UI locale is explicit per request. A Russian browser still starts in English.
+        with tempfile.TemporaryDirectory() as tmp, local_server(Path(tmp)) as url:
+            def request(path, lang=None):
+                hdr = {'Accept-Language': 'ru-RU'}
+                if lang is not None:
+                    hdr['X-Meluet-Language'] = lang
+                try:
+                    result = build_opener(ProxyHandler({})).open(Request(url + path, headers=hdr), timeout=5)
+                except HTTPError as exc:
+                    result = exc
+                with result:
+                    return result.status, result.read().decode('utf-8')
+
+            self.assertIn('<html lang="en">', request('/')[1])
+            self.assertEqual(request('/i18n.js')[0], 200)
+            before = json.loads(request('/api/state')[1])['state']
+            self.assertEqual(before['title'], 'Podcast launch')
+
+            def verify(lang):
+                demo = json.loads(request('/demo.json', lang)[1])
+                title, objects = podcast.podcast_map(english=lang != 'ru')
+                self.assertEqual((demo['title'], demo['objects']), (title, objects))
+                status, error = request('/api/state?board=invalid', lang)
+                self.assertEqual(status, 400)
+                self.assertEqual(json.loads(error)['error'], 'Некорректный номер доски.'
+                                 if lang == 'ru' else 'Invalid board ID.')
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(verify, [None, 'ru', 'other', 'en'] * 2))
+            self.assertEqual(before, json.loads(request('/api/state', 'ru')[1])['state'])
+
     def test_example_and_restart(self):
         demo = json.loads((ROOT / 'demo.json').read_text('utf-8'))
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'MELUET_ACCESS_TOKEN': ''}):

@@ -1,3 +1,4 @@
+import {tr, apiFetch} from './i18n.js';
 // Server snapshots are authoritative. Commands retain their opId on transport
 // retries; version conflicts are reported to the editor instead of overwriting.
 export function createSync(options = {}) {
@@ -23,7 +24,7 @@ export function createSync(options = {}) {
   let heartbeat = null, cursorTimer = null, lastPresence = 0;
   const retiredInstances = new Set();
   const queue = [];
-  const presence = { actor, name: options.name || 'Участник', color: options.color || '#6244db', x: null, y: null };
+  const presence = { actor, name: options.name || tr('Participant','Участник'), color: options.color || '#6244db', x: null, y: null };
   const updateStatus = () => {
     const next = !running ? 'offline' : !pollHealthy || !writeHealthy
       ? (state || connectionFailed ? 'offline' : 'connecting') : queue.length ? 'saving' : 'online';
@@ -79,7 +80,7 @@ export function createSync(options = {}) {
     const timer = setTimeout(abort, timeout);
     try {
       if (signal.aborted) controller.abort();
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: body === undefined ? 'GET' : 'POST',
         headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -98,7 +99,7 @@ export function createSync(options = {}) {
         const since = pollHealthy ? state?.revision ?? -1 : -1;
         const { response, payload } = await request(endpoint(`/api/state?since=${since}&wait=${pollHealthy && state ? 15 : 0}`), undefined, signal, 22000);
         if (signal.aborted) return;
-        if (!response.ok || !payload.state) throw new Error('Не удалось получить доску');
+        if (!response.ok || !payload.state) throw new Error(tr('Couldn’t load the board.','Не удалось получить доску'));
         accept(payload);
         failures = 0; pollHealthy = true; connectionFailed = false; updateStatus();
         // Avoid spinning when another tab keeps changing presence or a proxy returns immediately.
@@ -125,7 +126,7 @@ export function createSync(options = {}) {
           if ((response.status >= 500 && response.status !== 507) || response.status === 408 || response.status === 429) throw new Error('transport');
           accept(payload);
           if (!response.ok) {
-            const error = new Error(payload.error || 'Изменение не принято сервером');
+            const error = new Error(payload.error || tr('The server rejected the change.','Изменение не принято сервером'));
             error.code = payload.code; error.status = response.status;
             queue.shift(); item.reject(error); notify('onError', error.message);
           } else {
@@ -161,8 +162,8 @@ export function createSync(options = {}) {
     getState: () => state,
     getBoardId:()=>boardId,
     switchBoard(id){
-      if(!/^(default|[a-f0-9]{32})$/.test(id))throw Error('Некорректный номер доски.');
-      if(queue.length)throw Error('Дождитесь сохранения правок перед переключением.');
+      if(!/^(default|[a-f0-9]{32})$/.test(id))throw Error(tr('Invalid board ID.','Некорректный номер доски.'));
+      if(queue.length)throw Error(tr('Wait for your changes to save before switching boards.','Дождитесь сохранения правок перед переключением.'));
       if(id===boardId)return;
       this.stop();boardId=id;state=null;instance=null;retiredInstances.clear();
       presence.x=presence.y=null;notify('onPresence',[]);notify('onBoard',id);
@@ -184,18 +185,18 @@ export function createSync(options = {}) {
     stop() {
       running = false; lifecycle?.abort();
       clearInterval(heartbeat); clearTimeout(cursorTimer); cursorTimer = null;
-      while (queue.length) queue.shift().reject(new Error('Синхронизация остановлена'));
+      while (queue.length) queue.shift().reject(new Error(tr('Sync stopped.','Синхронизация остановлена')));
       updateStatus();
     },
     send(cmd) {
       const access=window.MeluetAccess,role=access?.role;
       const comment=cmd.type==='comment'||(cmd.type==='batch'&&Array.isArray(cmd.changes)&&cmd.changes.length&&cmd.changes.every(c=>c.action==='create'&&c.object?.shape==='comment'));
-      if(access?.pending===true)return Promise.reject(new Error('Проверяем права доступа. Подождите.'));
-      if(!['owner','editor'].includes(role)&&!(role==='commenter'&&comment))return Promise.reject(new Error('У вашей роли нет прав на изменение.'));
-      if (!running) return Promise.reject(new Error('Синхронизация не запущена'));
+      if(access?.pending===true)return Promise.reject(new Error(tr('Checking your permissions. Please wait.','Проверяем права доступа. Подождите.')));
+      if(!['owner','editor'].includes(role)&&!(role==='commenter'&&comment))return Promise.reject(new Error(tr('Your role doesn’t allow this change.','У вашей роли нет прав на изменение.')));
+      if (!running) return Promise.reject(new Error(tr('Sync hasn’t started.','Синхронизация не запущена')));
       let copy;
       try { copy = JSON.parse(JSON.stringify(cmd)); }
-      catch { return Promise.reject(new Error('Не удалось подготовить изменение')); }
+      catch { return Promise.reject(new Error(tr('Couldn’t prepare the change.','Не удалось подготовить изменение'))); }
       return new Promise((resolve, reject) => {
         queue.push({ body: { ...copy, actor, opId: uuid() }, resolve, reject });
         updateStatus(); void drain(lifecycle.signal);

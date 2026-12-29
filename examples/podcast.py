@@ -65,7 +65,7 @@ def map_objects():
     return objects
 
 
-def podcast_map(english=False):
+def podcast_map(english=True):
     items = map_objects()
     if not english:
         return TITLE, items
@@ -108,7 +108,7 @@ def reschedule(call, original, english):
           'Выпуск в пятницу. Остальные объекты остались на месте.')
 
 
-def create(url, *, english=False, interactive=False):
+def create(url, *, english=True, interactive=False):
     endpoint = urllib.parse.urlsplit(url)
     if endpoint.hostname != '127.0.0.1' or endpoint.scheme != 'http' or not endpoint.port:
         raise ValueError('Specify a loopback URL including the port.')
@@ -167,7 +167,10 @@ def create(url, *, english=False, interactive=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Create a separate podcast map on a running Meluet instance.')
     parser.add_argument('--url', required=True, help='http://127.0.0.1:18776')
-    parser.add_argument('--english', action='store_true', help='Use English text on the map.')
+    language = parser.add_mutually_exclusive_group()
+    language.add_argument('--english', dest='english', action='store_true', help='Use English text (default).')
+    language.add_argument('--russian', dest='english', action='store_false', help='Use Russian text on the map.')
+    parser.set_defaults(english=True)
     parser.add_argument('--interactive', action='store_true', help='Wait for Enter and reschedule the pilot via MCP.')
     args = parser.parse_args()
     create(args.url, english=args.english, interactive=args.interactive)

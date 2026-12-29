@@ -63,6 +63,19 @@
 #modal,.popup,#session-panel{border-radius:13px}
 #files button{font-weight:450}
 #files{min-width:276px}
+#files .language-choice{
+  display:flex;align-items:center;gap:12px;padding:4px 10px;
+  min-height:40px;font-size:14px;font-weight:450;
+}
+.language-choice i{display:flex}
+.language-choice .ico{width:18px;color:var(--muted)}
+#interface-language{
+  margin-left:auto;max-width:60%;padding:5px 8px;min-height:34px;
+  font:inherit;color:var(--pine);background:var(--paper);
+  border:1px solid var(--line);border-radius:8px;cursor:pointer;
+}
+#interface-language:hover{background:var(--accent-pale)}
+#interface-language:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #tools{
   top:auto;bottom:var(--bottom);left:50%;transform:translateX(-50%);flex-direction:row;
   border-radius:17px;border:0;background:var(--pine);padding:7px;gap:3px;max-width:none;overflow:visible;

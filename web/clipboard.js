@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 import {validateTask} from './taskdata.js';
 /** User-initiated object clipboard. Ordinary text, image and editor events pass through. */
 export const OBJECT_MIME='application/x-meluet-objects+json';
@@ -17,16 +18,27 @@ export function selectionPayload(state,selectedIds){
  for(const id of [...chosen]){const layer=byId.get(byId.get(id)?.layer);if(layer?.type==='layer')chosen.add(layer.id);}
  const copies=objects.filter(o=>chosen.has(o.id)).map(o=>{const copy=structuredClone(o);delete copy.version;return copy;});
  if(!copies.some(node))return null;
- if(copies.length>MAX_CLIPBOARD_OBJECTS)fail('За один раз можно скопировать не больше 950 объектов.');
- const raw=JSON.stringify({format:FORMAT,version:1,objects:copies});if(tooLarge(raw))fail('Слишком много данных для одной вставки. Скопируйте меньше объектов.');return raw;
+ if(copies.length>MAX_CLIPBOARD_OBJECTS)fail(tr('You can copy up to 950 objects at a time.','За один раз можно скопировать не больше 950 объектов.'));
+ const raw=JSON.stringify({format:FORMAT,version:1,objects:copies});if(tooLarge(raw))fail(tr('Too much data to paste at once. Copy fewer objects.','Слишком много данных для одной вставки. Скопируйте меньше объектов.'));return raw;
 }
 export function parsePayload(raw){
- if(typeof raw!=='string'||tooLarge(raw))fail('Слишком много данных для одной вставки.');
- let payload;try{payload=JSON.parse(raw);}catch{fail('Не удалось прочитать объекты из буфера обмена.');}if(!payload||payload.format!==FORMAT||payload.version!==1||!Array.isArray(payload.objects)||!payload.objects.length||payload.objects.length>MAX_CLIPBOARD_OBJECTS)fail('Не удалось прочитать объекты из буфера обмена.');
- const byId=new Map();for(const o of payload.objects){if(!o||Array.isArray(o)||typeof o.id!=='string'||!ID.test(o.id)||byId.has(o.id)||!types.has(o.type))fail('Некорректные объекты в буфере обмена.');byId.set(o.id,o);if(node(o)&&(!Number.isFinite(o.x)||!Number.isFinite(o.y)))fail('Некорректное положение объекта.');}
- if(!payload.objects.some(node))fail('В буфере обмена нет объектов для вставки.');
+ if(typeof raw!=='string'||tooLarge(raw))fail(tr('Too much data to paste at once.','Слишком много данных для одной вставки.'));
+ const unreadable=tr('Couldn’t read objects from the clipboard.','Не удалось прочитать объекты из буфера обмена.');
+ let payload;
+ try{payload=JSON.parse(raw);}catch{fail(unreadable);}
+ if(!payload||payload.format!==FORMAT||payload.version!==1||!Array.isArray(payload.objects)||
+    !payload.objects.length||payload.objects.length>MAX_CLIPBOARD_OBJECTS)fail(unreadable);
+ const byId=new Map();
+ for(const o of payload.objects){
+   if(!o||Array.isArray(o)||typeof o.id!=='string'||!ID.test(o.id)||byId.has(o.id)||!types.has(o.type))
+     fail(tr('The clipboard contains invalid objects.','Некорректные объекты в буфере обмена.'));
+   byId.set(o.id,o);
+   if(node(o)&&(!Number.isFinite(o.x)||!Number.isFinite(o.y)))
+     fail(tr('Invalid object position.','Некорректное положение объекта.'));
+ }
+ if(!payload.objects.some(node))fail(tr('The clipboard has no objects to paste.','В буфере обмена нет объектов для вставки.'));
  for(const o of payload.objects)if(o.type==='task')validateTask(o);
- for(const o of payload.objects)if(o.type==='edge'&&(!byId.has(o.from)||!byId.has(o.to)||!node(byId.get(o.from))||!node(byId.get(o.to))))fail('В буфере обмена отсутствует объект, к которому привязана стрелка.');
+ for(const o of payload.objects)if(o.type==='edge'&&(!byId.has(o.from)||!byId.has(o.to)||!node(byId.get(o.from))||!node(byId.get(o.to))))fail(tr('The clipboard is missing an object connected to an arrow.','В буфере обмена отсутствует объект, к которому привязана стрелка.'));
  return payload;
 }
 export function clonePayload(payload,{center,ordinal=1,idFactory=()=>crypto.randomUUID()}){
@@ -41,18 +53,18 @@ export function clonePayload(payload,{center,ordinal=1,idFactory=()=>crypto.rand
 export function initObjectClipboard({canvas,store,getState,inEditor,toast=()=>{}}){
  let lastRaw='',ordinal=0,requestSerial=0;
  const invalidate=()=>{requestSerial++;lastRaw='';ordinal=0;};window.addEventListener('meluet-board',invalidate);window.addEventListener('pagehide',invalidate);
- const onCopy=e=>{if(e.defaultPrevented||!canvas.host.contains(e.target)||inEditor(e.target))return;try{const raw=selectionPayload(getState(),canvas.selectedIds);if(!raw||!e.clipboardData)return;e.clipboardData.setData(OBJECT_MIME,raw);e.clipboardData.setData('text/plain',raw);e.preventDefault();toast('Объекты скопированы.');}catch(error){toast(error.message);}};
+ const onCopy=e=>{if(e.defaultPrevented||!canvas.host.contains(e.target)||inEditor(e.target))return;try{const raw=selectionPayload(getState(),canvas.selectedIds);if(!raw||!e.clipboardData)return;e.clipboardData.setData(OBJECT_MIME,raw);e.clipboardData.setData('text/plain',raw);e.preventDefault();toast(tr('Objects copied.','Объекты скопированы.'));}catch(error){toast(error.message);}};
  const onPaste=e=>{
   if(e.defaultPrevented||!canvas.host.contains(e.target)||inEditor(e.target))return;
   const plain=e.clipboardData?.getData('text/plain')||'',raw=e.clipboardData?.getData(OBJECT_MIME)||(plain.startsWith('{"format":"meluet.objects",')?plain:'');if(!raw)return;
-  e.preventDefault();e.stopImmediatePropagation();if(!canvas.canEdit()){toast('Эта доска доступна только для просмотра.');return;}
+  e.preventDefault();e.stopImmediatePropagation();if(!canvas.canEdit()){toast(tr('This board is read-only.','Эта доска доступна только для просмотра.'));return;}
   try{const payload=parsePayload(raw);if(raw!==lastRaw){lastRaw=raw;ordinal=0;}const copies=clonePayload(payload,{center:canvas.center(),ordinal:++ordinal}),boardId=store.getBoardId?.(),origin=document.activeElement,ticket=++requestSerial;
    // One atomic batch stays in the existing write queue and has one undo entry.
    Promise.resolve(store.send({type:'batch',changes:copies.map(object=>({action:'create',object}))})).then(()=>{
     if(ticket!==requestSerial||store.getBoardId?.()!==boardId||document.activeElement!==origin)return;
-    canvas.select(copies.filter(o=>o.type!=='layer').map(o=>o.id));canvas.host.focus({preventScroll:true});toast('Объекты вставлены.');
-   }).catch(error=>toast(error.message||'Не удалось вставить объекты.'));
-  }catch(error){toast(error.message||'Не удалось прочитать объекты из буфера обмена.');}
+    canvas.select(copies.filter(o=>o.type!=='layer').map(o=>o.id));canvas.host.focus({preventScroll:true});toast(tr('Objects pasted.','Объекты вставлены.'));
+   }).catch(error=>toast(error.message||tr('Couldn’t paste objects.','Не удалось вставить объекты.')));
+  }catch(error){toast(error.message||tr('Couldn’t read objects from the clipboard.','Не удалось прочитать объекты из буфера обмена.'));}
  };
  document.addEventListener('copy',onCopy);document.addEventListener('paste',onPaste,true);
  return{destroy(){invalidate();window.removeEventListener('meluet-board',invalidate);window.removeEventListener('pagehide',invalidate);document.removeEventListener('copy',onCopy);document.removeEventListener('paste',onPaste,true);}};

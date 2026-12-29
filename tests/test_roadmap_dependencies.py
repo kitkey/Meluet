@@ -7,6 +7,7 @@ import unittest
 import test_mcp
 from mcp_server import BoardError
 from mcp_templates import build
+from language import language
 import engine
 F=Path(__file__).parent/'fixtures'
 SPEC=json.loads((F/'roadmap_dependencies.spec.json').read_text(encoding='utf8'))
@@ -16,7 +17,13 @@ class RoadmapLayout(unittest.TestCase):
   spec=deepcopy(SPEC);before=deepcopy(spec);out=build('roadmap',spec,'roadmap')
   self.assertEqual(spec,before);self.assertEqual([o['id'] for o in out['objects']],EXPECTED['ids']);self.assertEqual(out['references'],EXPECTED['references'])
   self.assertEqual([{f:o[f] for f in ('id','from','to')} for o in out['objects'] if o['type']=='edge'],EXPECTED['bindings'])
-  self.assertEqual({o['id']:o['text'] for o in out['objects'] if o.get('text')},EXPECTED['text'])
+  token=language.set('ru')
+  try:
+   localized=build('roadmap',spec,'roadmap')
+   self.assertEqual({o['id']:o['text'] for o in localized['objects'] if o.get('text')},EXPECTED['text'])
+  finally:
+   language.reset(token)
+  self.assertEqual({o['id']:o['text'] for o in out['objects'] if o.get('text')},dict(EXPECTED['text'],roadmap_133='Roadmap'))
   engine.check_objects({o['id']:dict(o,version=1) for o in out['objects']})
   for edge in [o for o in out['objects'] if o['type']=='edge']:
    self.assertEqual(edge['route'],'avoid');self.assertEqual(edge['fromPort'],{'side':'right','offset':.5});self.assertEqual(edge['toPort'],{'side':'left','offset':.5})

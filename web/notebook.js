@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 import {icon} from './icons.js';
 
 const byId=id=>document.getElementById(id);
@@ -23,13 +24,13 @@ function button(label){
 }
 
 function sourcePanel(store,showDialog){
-  const panel=showDialog('Подключить через MCP');
+  const panel=showDialog(tr('Connect via MCP','Подключить через MCP'));
   const boardId=store.getBoardId();
   const address=new URL(location.origin);
   const title=document.createElement('p');
-  title.textContent='Укажите папку Meluet на компьютере с помощником. Скопируйте конфигурацию в клиент с поддержкой MCP по stdio. Оставьте сервер доски запущенным.';
+  title.textContent=tr('Enter the path to the Meluet folder on the computer running your assistant. Copy the configuration into an MCP client that supports stdio. Keep the board server running.','Укажите папку Meluet на компьютере с помощником. Скопируйте конфигурацию в клиент с поддержкой MCP по stdio. Оставьте сервер доски запущенным.');
   const label=document.createElement('label');
-  label.textContent='Папка с mcp_server.py';
+  label.textContent=tr('Folder containing mcp_server.py','Папка с mcp_server.py');
   const path=document.createElement('input');
   path.placeholder='D:\\Meluet';
   path.autocomplete='off';
@@ -37,34 +38,34 @@ function sourcePanel(store,showDialog){
   const preview=document.createElement('textarea');
   preview.readOnly=true;
   preview.className='mcp-preview';
-  preview.setAttribute('aria-label','Конфигурация MCP');
+  preview.setAttribute('aria-label',tr('MCP configuration','Конфигурация MCP'));
   preview.spellcheck=false;
   const notice=document.createElement('p');
   notice.className='mcp-note';
-  notice.textContent='Запуск откроет помощнику локальный сервер, включая другие доступные доски. Для доски с ограниченным доступом передайте ключ отдельно через MELUET_ACCESS_TOKEN.';
+  notice.textContent=tr('Your assistant can access this board and any others available on the local server. For restricted boards, pass the access token separately through MELUET_ACCESS_TOKEN.','Запуск откроет помощнику локальный сервер, включая другие доступные доски. Для доски с ограниченным доступом передайте ключ отдельно через MELUET_ACCESS_TOKEN.');
   const actions=document.createElement('div');
   actions.className='modal-actions';
   const status=document.createElement('span');
   status.setAttribute('role','status');
-  const copy=button('Скопировать JSON');
+  const copy=button(tr('Copy JSON','Скопировать JSON'));
   copy.className='primary';
   const update=()=>{
     const value=path.value.trim().replace(/^"(.*)"$/,'$1').replace(/\\/g,'/');
     const ok=/^(?:[a-z]:\/|\/)/i.test(value)&&!/[<>"|?*\x00-\x1f]/.test(value);
-    const dir=ok?value.replace(/\/+$/,''):'<папка Meluet>';
+    const dir=ok?value.replace(/\/+$/,''):tr('<Meluet folder>','<папка Meluet>');
     preview.value=JSON.stringify({mcpServers:{meluet:{command:'python',
       args:[dir+'/mcp_server.py','--url',address.origin,'--board',boardId]}}},null,2);
     copy.disabled=!ok;
-    status.textContent=value&&!ok?'Нужен полный путь к папке.':'';
+    status.textContent=value&&!ok?tr('Enter the full path to the folder.','Нужен полный путь к папке.'):'';
   };
   path.addEventListener('input',update);
   copy.onclick=async()=>{
     try{
       await navigator.clipboard.writeText(preview.value);
-      status.textContent='Скопировано';
+      status.textContent=tr('Copied','Скопировано');
     }catch{
       preview.focus();preview.select();
-      status.textContent='Скопируйте выделенный текст.';
+      status.textContent=tr('Copy the selected text.','Скопируйте выделенный текст.');
     }
   };
   actions.append(status,copy);
@@ -88,22 +89,22 @@ export function setupNotebook({canvas,store,showDialog}){
   const drawing=media.querySelector('.media-drawing-disclosure');
   const comment=media.querySelector('[data-media=comment]');
   const photo=media.querySelector('.media-upload');
-  glyph(drawing,'sketch','Рисование');
-  glyph(comment,'comment','Добавить комментарий');
-  glyph(photo,'photo','Изображение');
-  byId('comments-open').setAttribute('title','Обсуждения');
+  glyph(drawing,'sketch',tr('Draw','Рисование'));
+  glyph(comment,'comment',tr('Add comment','Добавить комментарий'));
+  glyph(photo,'photo',tr('Image','Изображение'));
+  byId('comments-open').setAttribute('title',tr('Comments','Обсуждения'));
   byId('meeting').prepend(byId('comments-open'));
   const shapes=canvas.launcher;
   byId('zoom').prepend(canvas.snapToggle);
-  shapes.title='Фигуры';
-  shapes.setAttribute('aria-label','Фигуры');
+  shapes.title=tr('Shapes','Фигуры');
+  shapes.setAttribute('aria-label',tr('Shapes','Фигуры'));
   shapes.replaceChildren(shapes.querySelector('svg'));
   dock.querySelector('[data-tool=connect]').before(shapes);
   const extra=document.createElement('div');
   extra.id='extra-tools';
   const more=button('');
   more.id='more-tools';
-  glyph(more,'ellipsis','Другие инструменты');
+  glyph(more,'ellipsis',tr('More tools','Другие инструменты'));
   more.setAttribute('aria-controls',extra.id);
   dock.querySelectorAll('hr')[1]?.remove();
   extra.append(media,document.createElement('hr'),dock.querySelector('[data-tool=matrix]'),
@@ -133,17 +134,17 @@ export function setupNotebook({canvas,store,showDialog}){
 export function branchReader({canvas,fit,goTo}){
   const narrow=matchMedia('(max-width:560px) and (min-height:600px)');
   const reader=document.createElement('section');
-  reader.id='reader';reader.hidden=true;reader.setAttribute('aria-label','Ветки карты');
-  const launch=button('Читать карту');
+  reader.id='reader';reader.hidden=true;reader.setAttribute('aria-label',tr('Map branches','Ветки карты'));
+  const launch=button(tr('Read map','Читать карту'));
   launch.id='read-map';launch.hidden=true;launch.setAttribute('aria-controls',reader.id);
   const title=document.createElement('h2');
   const counter=document.createElement('span');
   const header=document.createElement('header');
   const rows=document.createElement('div');
   const prev=button(''),next=button(''),close=button('');
-  glyph(prev,'down','Предыдущая ветка');
-  glyph(next,'down','Следующая ветка');
-  glyph(close,'close','Закрыть чтение');
+  glyph(prev,'down',tr('Previous branch','Предыдущая ветка'));
+  glyph(next,'down',tr('Next branch','Следующая ветка'));
+  glyph(close,'close',tr('Close reader','Закрыть чтение'));
   header.append(counter,title,prev,next,close);
   title.setAttribute('aria-live','polite');
   reader.append(header,rows);
@@ -157,7 +158,7 @@ export function branchReader({canvas,fit,goTo}){
     const idx=Math.max(0,branches.findIndex(b=>b.parent.id===current));
     const {parent,children}=branches[idx];
     current=parent.id;
-    title.textContent=parent.text.trim()||'Ветка';
+    title.textContent=parent.text.trim()||tr('Branch','Ветка');
     counter.textContent=(idx+1)+' / '+branches.length;
     prev.disabled=next.disabled=branches.length<2;
     rows.replaceChildren(...children.map(o=>{

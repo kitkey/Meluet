@@ -1,10 +1,11 @@
+import {tr} from './i18n.js';
 import {boardSVG,downloadFile} from './exchange.js';
 import {visibleObjects} from './layers.js';
 import {objectBounds} from './studio.js';
 
 /** Local PDF writer: JPEG pages, bounded raster size, no network or dependencies. */
 export function pdfDocument(pages){
- if(!pages.length)throw Error('Для PDF нужна хотя бы одна страница.');
+ if(!pages.length)throw Error(tr('A PDF needs at least one page.', 'Для PDF нужна хотя бы одна страница.'));
  const encoder=new TextEncoder(),chunks=[],offsets=[0];let length=0;
  const add=value=>{const bytes=typeof value==='string'?encoder.encode(value):value;chunks.push(bytes);length+=bytes.length;};
  const object=(id,value)=>{offsets[id]=length;add(`${id} 0 obj\n`);add(value);add('\nendobj\n');};
@@ -26,11 +27,11 @@ export function pdfDocument(pages){
 
 export async function renderBoardPDF(board,{frames=false,onProgress=()=>{}}={}){
  const visible=visibleObjects(board),nodes=visible.filter(o=>!['edge','layer'].includes(o.type));
- if(!nodes.length)throw Error('Доска пуста. Добавьте объекты перед экспортом.');
+ if(!nodes.length)throw Error(tr('Add a visible object before exporting the board.', 'Доска пуста. Добавьте объекты перед экспортом.'));
  const ordered=visible.filter(o=>o.type==='shape'&&o.shape==='frame').sort((a,b)=>a.y-b.y||a.x-b.x||a.id.localeCompare(b.id));
- if(frames&&!ordered.length)throw Error('На доске нет кадров. Добавьте фреймы или выберите PDF всей доски.');
+ if(frames&&!ordered.length)throw Error(tr('This board has no frames. Add a frame or export the entire board as a PDF.', 'На доске нет кадров. Добавьте фреймы или выберите PDF всей доски.'));
  const bounds=frames?ordered.map(o=>objectBounds([o])):[objectBounds(nodes)];
- if(bounds.length>50)throw Error('PDF допускает до 50 кадров. Разделите презентацию на несколько досок.');
+ if(bounds.length>50)throw Error(tr('You can export up to 50 frames per PDF. Split the presentation across boards.', 'PDF допускает до 50 кадров. Разделите презентацию на несколько досок.'));
  const {source}=await boardSVG(board),xml=new DOMParser().parseFromString(source,'image/svg+xml');
  xml.querySelectorAll('metadata').forEach(n=>n.remove());
  const svg=xml.documentElement,pages=[];let totalBytes=0;
@@ -43,16 +44,16 @@ export async function renderBoardPDF(board,{frames=false,onProgress=()=>{}}={}){
   const canvas=document.createElement('canvas');canvas.width=pixelWidth;canvas.height=pixelHeight;
   try{
    const image=new Image();image.src=url;await image.decode();
-   const context=canvas.getContext('2d');if(!context)throw Error('Браузер не смог подготовить страницу PDF.');
+   const context=canvas.getContext('2d');if(!context)throw Error(tr('Your browser could not prepare the PDF page.', 'Браузер не смог подготовить страницу PDF.'));
    context.fillStyle='#ffffff';context.fillRect(0,0,pixelWidth,pixelHeight);context.drawImage(image,0,0,pixelWidth,pixelHeight);
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));if(!blob)throw Error('Не удалось создать изображение PDF.');
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));if(!blob)throw Error(tr('Could not create the image for this PDF page.', 'Не удалось создать изображение PDF.'));
    const jpeg=new Uint8Array(await blob.arrayBuffer());totalBytes+=jpeg.length;
-   if(totalBytes>40*1024*1024)throw Error('PDF превышает 40 МБ. Уменьшите число кадров или изображения.');
+   if(totalBytes>40*1024*1024)throw Error(tr('The PDF exceeds 40 MB. Export fewer frames or use smaller images.', 'PDF превышает 40 МБ. Уменьшите число кадров или изображения.'));
    // Fit the frame to a readable landscape/portrait sheet without changing aspect.
    const pageScale=720/Math.max(w,h);
    pages.push({width:w*pageScale,height:h*pageScale,pixelWidth,pixelHeight,jpeg});
   }finally{canvas.width=canvas.height=1;}
  }
- const result=pdfDocument(pages);downloadFile(frames?'kadry.pdf':'doska.pdf',result,'application/pdf');
+ const result=pdfDocument(pages);downloadFile(frames?tr('frames.pdf', 'kadry.pdf'):tr('board.pdf', 'doska.pdf'),result,'application/pdf');
  return {pages:pages.length,bytes:result.size};
 }

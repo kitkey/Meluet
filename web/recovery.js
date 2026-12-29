@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 /** Local rejected text only: never persists or sends a draft automatically. */
 export function createRecoveryQueue() {
   const entries = [];
@@ -53,13 +54,13 @@ export function canRestoreDraft(context) {
 const restoreError = (message,code) => Object.assign(new Error(message),{code});
 export function draftRestoreTarget(context,state,activeBoard) {
   if (!canRestoreDraft(context) || activeBoard !== context.boardId)
-    throw restoreError('Откройте исходную доску для восстановления.','source-board');
+    throw restoreError(tr('Open the original board to restore your text.','Откройте исходную доску для восстановления.'),'source-board');
   const object = state?.objects?.[context.objectId];
   const text = typeof object?.text === 'string' ? object.text : object?.type === 'edge' && object.text === undefined ? '' : null;
   if (!object || object.id !== context.objectId || !Number.isInteger(object.version) || object.version<1 || text === null)
-    throw restoreError('Исходный объект удалён или недоступен. Черновик сохранён.','source-object');
+    throw restoreError(tr('The original object was deleted or is unavailable. Your draft is still available.','Исходный объект удалён или недоступен. Черновик сохранён.'),'source-object');
   if (context.objectType && object.type !== context.objectType)
-    throw restoreError('Исходный объект был заменён другим типом. Черновик сохранён.','source-object');
+    throw restoreError(tr('The original object was replaced with a different type. Your draft is still available.','Исходный объект был заменён другим типом. Черновик сохранён.'),'source-object');
   return Object.freeze({boardId:context.boardId,objectId:context.objectId,objectType:object.type,version:object.version,text,
     locked:!!object.locked || !!object.layer && !!state.objects[object.layer]?.locked});
 }
@@ -67,8 +68,8 @@ export function draftRestoreTarget(context,state,activeBoard) {
 export function draftRestoreCommand(entry,target,activeBoard) {
   if (!canRestoreDraft(entry.context) || activeBoard !== entry.context.boardId ||
       target.boardId !== entry.context.boardId || target.objectId !== entry.context.objectId)
-    throw restoreError('Откройте исходную доску для восстановления.','source-board');
+    throw restoreError(tr('Open the original board to restore your text.','Откройте исходную доску для восстановления.'),'source-board');
   if (!Number.isInteger(target.version) || target.version<1 || target.locked)
-    throw restoreError('Сначала разблокируйте исходный объект и его слой.','source-object');
+    throw restoreError(tr('Unlock the original object and its layer first.','Сначала разблокируйте исходный объект и его слой.'),'source-object');
   return {type:'batch',changes:[{action:'update',id:target.objectId,version:target.version,patch:{text:entry.text}}]};
 }

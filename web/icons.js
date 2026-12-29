@@ -1,5 +1,6 @@
 // Icons share a 24-unit printing grid.
 const paths = {
+  language:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M3 12h18 M12 3c-5 5-5 13 0 18 M12 3c5 5 5 13 0 18',
   bridge:'M7 17l-2-2a4 4 0 0 1 0-6l4-4a4 4 0 0 1 6 0l1 1 M8 18l1 1a4 4 0 0 0 6 0l4-4a4 4 0 0 0 0-6l-2-2 M8 14l6-6 M10 16l6-6',
   templates:'M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z',
   sketch:'M3 21l5-1 13-13-4-4-13 13z M14 6l4 4 M4 16l4 4 M13 21h8',

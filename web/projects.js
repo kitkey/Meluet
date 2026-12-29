@@ -1,3 +1,4 @@
+import {tr, lang} from './i18n.js';
 import {products,backlogExample,localDay,projectObjects} from './projectdata.js';
 
 const make=(tag,cls='',caption='')=>{
@@ -10,6 +11,11 @@ const field=(caption,control)=>{
   const label=make('label','studio-field',caption); label.append(control); return label;
 };
 const writable=()=>['editor','owner'].includes(window.MeluetAccess?.role);
+// The library rebuilds its forms on each visit. Only the visible draft can block a reload.
+if(typeof window!=='undefined')window.addEventListener('meluet-before-language-change',event=>{
+  const inputs=document.querySelectorAll('#studio:not([hidden]) .project-entry :is(textarea,input[type=date])');
+  if([...inputs].some(input=>input.value!==input.defaultValue))event.preventDefault();
+});
 const paths={
   backlog:'M3 4h18v16H3z M9 4v16 M15 4v16 M5 8h2 M11 11h2 M17 8h2',
   rice:'M4 20V12h3v8z M11 20V8h3v12z M18 20V4h3v16z',
@@ -37,8 +43,11 @@ function preview(nodes){
     head.forEach(label=>h.append(make('th','',label)));
     const b=t.createTBody();
     for(const row of rows.slice(0,5)){
-      const tr=b.insertRow();
-      for(const v of row)tr.insertCell().textContent=v.replace('.',',');
+      const cells=b.insertRow();
+      row.forEach((value,i)=>{
+        const decimal=lang==='ru' && nodes[0].tableFields?.[i]?.type==='number';
+        cells.insertCell().textContent=decimal?value.replace('.',','):value;
+      });
     }
     wrap.append(t);
   }else{
@@ -58,22 +67,22 @@ function preview(nodes){
 
 export function showProjects({body,footer,insert,close,tools,toast,canvas}){
   const main=make('section','project-body'),list=make('div','project-options'),detail=make('div','project-detail');
-  const select=make('select','project-picker');select.setAttribute('aria-label','Инструмент для проекта');
+  const select=make('select','project-picker');select.setAttribute('aria-label',tr('Project tool','Инструмент для проекта'));
   const actions=make('div','project-tools');
   const error=make('p','studio-error');error.setAttribute('role','alert');
-  const add=button('Добавить на доску','studio-primary',save);add.dataset.testid='project-add';
+  const add=button(tr('Add to board','Добавить на доску'),'studio-primary',save);add.dataset.testid='project-add';
   const form=make('div','project-entry');
   let kind='backlog',view='kanban',sample=true,busy=false;
   const lines=make('textarea');lines.rows=4;lines.maxLength=30059;
   const original=backlogExample.join('\n');
-  lines.value=original;lines.setAttribute('aria-label','Задачи по одной в строке');
-  const start=make('input');start.type='date';start.value=localDay();start.min='0001-01-01';start.max='9999-12-31';
+  lines.defaultValue=original;lines.setAttribute('aria-label',tr('Tasks, one per line','Задачи по одной в строке'));
+  const start=make('input');start.type='date';start.defaultValue=localDay();start.min='0001-01-01';start.max='9999-12-31';
   const selected=Array.from(canvas.selectedIds||[],id=>canvas.find(id)).filter(o=>o?.type==='sticky'&&o.text.trim());
   const opts=()=>({lines:lines.value.split(/\r?\n/),start:start.value,view,example:kind==='backlog'?lines.value===original:sample});
-  for(const [id,title] of [['task','Карточка задачи'],['stories','Карта историй'],['estimate','Оценка задач'],['wireframes','Макет интерфейса']]){
+  for(const [id,title] of [['task',tr('Task card','Карточка задачи')],['stories',tr('Story map','Карта историй')],['estimate',tr('Task estimation','Оценка задач')],['wireframes',tr('Wireframe','Макет интерфейса')]]){
     if(!tools[id])continue;
     const b=button('','project-tool',()=>{
-      if(!writable())return toast('Дождитесь прав редактора.');
+      if(!writable())return toast(tr('Wait for edit access.','Дождитесь прав редактора.'));
       close();tools[id].open();
     });
     b.dataset.projectTool=id;b.append(icon(id),make('span','',title));actions.append(b);
@@ -96,19 +105,19 @@ export function showProjects({body,footer,insert,close,tools,toast,canvas}){
     form.replaceChildren();
     if(kind==='backlog'){
       const modes=make('div','project-switch');
-      for(const [k,v] of [['grid','Таблица'],['kanban','Канбан'],['matrix','Матрица'],['timeline','План по датам']]){
+      for(const [k,v] of [['grid',tr('Grid','Таблица')],['kanban',tr('Kanban','Канбан')],['matrix',tr('Matrix','Матрица')],['timeline',tr('Timeline','План по датам')]]){
         const b=button(v,'',()=>{view=k;for(const opt of modes.children)opt.setAttribute('aria-pressed',String(opt===b));});
         b.dataset.view=k;b.setAttribute('aria-pressed',String(view===k));modes.append(b);
       }
       const controls=make('div','project-toolbar');
-      controls.append(button('Очистить','',()=>{lines.value='';lines.focus();}),
-                      button('Пример','',()=>{lines.value=original;lines.focus();}));
-      if(selected.length)controls.append(button('Из стикеров ('+selected.length+')','',()=>{
+      controls.append(button(tr('Clear','Очистить'),'',()=>{lines.value='';lines.focus();}),
+                      button(tr('Load example','Пример'),'',()=>{lines.value=original;lines.focus();}));
+      if(selected.length)controls.append(button(tr(`Use sticky notes (${selected.length})`,`Из стикеров (${selected.length})`),'',()=>{
         lines.value=selected.map(o=>o.text.trim().replace(/[\r\n]+/g,' ')).join('\n');lines.focus();
       }));
-      form.append(modes,field('По одной задаче в строке',lines),controls,field('Начало спринта',start),
-          make('p','project-hint','Для черновика каждые две задачи получают три дня. Измените даты в таблице или календарном плане.'));
-      add.textContent='Создать бэклог';
+      form.append(modes,field(tr('One task per line','По одной задаче в строке'),lines),controls,field(tr('Sprint start','Начало спринта'),start),
+          make('p','project-hint',tr('Each pair of tasks gets a three-day slot. Adjust the dates in the grid or timeline.','Для черновика каждые две задачи получают три дня. Измените даты в таблице или календарном плане.')));
+      add.textContent=tr('Create backlog','Создать бэклог');
     }else{
       const pick=make('div','project-switch'),result=make('div');
       function sampleMode(value){
@@ -116,14 +125,14 @@ export function showProjects({body,footer,insert,close,tools,toast,canvas}){
         for(const b of pick.children)b.setAttribute('aria-pressed',String(value===(b===pick.firstChild)));
         result.replaceChildren(preview(projectObjects(kind,opts())));
       }
-      pick.append(button('С примером','',()=>sampleMode(true)),button('Чистый','',()=>sampleMode(false)));
-      form.append(pick,result);sampleMode(sample);add.textContent='Добавить на доску';
+      pick.append(button(tr('With example','С примером'),'',()=>sampleMode(true)),button(tr('Blank','Чистый'),'',()=>sampleMode(false)));
+      form.append(pick,result);sampleMode(sample);add.textContent=tr('Add to board','Добавить на доску');
     }
   }
   async function save(){
     if(busy)return;
     error.textContent='';
-    if(!writable()){error.textContent='Для добавления нужны права редактора.';return;}
+    if(!writable()){error.textContent=tr('You need edit access to add items.','Для добавления нужны права редактора.');return;}
     try{
       const nodes=projectObjects(kind,opts());
       busy=true;add.disabled=true;main.inert=true;actions.inert=true;

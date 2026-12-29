@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meluet · Рабочая доска</title>
+  <title data-ru="Meluet · Рабочая доска">Meluet · Whiteboard</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/canvas.css">
@@ -23,79 +23,87 @@
   <link rel="stylesheet" href="/livepresent.css">
   <link rel="stylesheet" href="/style.css" data-present-css>
   <link rel="stylesheet" href="/notebook.css">
+  <script type="module" src="/i18n.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
 
-<main id="canvas" aria-label="Холст"></main>
-<div id="empty" hidden><h1>С чего начнём?</h1><p>Возьмите готовый шаблон или добавьте первую идею на холст.</p><div class="empty-actions"><button id="empty-templates" class="primary" data-icon="new">Выбрать шаблон</button><button id="empty-matrix" class="empty-secondary" data-icon="matrix">Матрица 2×2</button></div></div>
+<main id="canvas" aria-label="Canvas" data-ru-aria-label="Холст"></main>
+<div id="empty" hidden><h1 data-ru="С чего начнём?">What would you like to work on?</h1><p data-ru="Возьмите готовый шаблон или добавьте первую идею на холст.">Choose a template or add your first idea to the canvas.</p><div class="empty-actions"><button id="empty-templates" class="primary" data-icon="new" data-ru="Выбрать шаблон">Choose a template</button><button id="empty-matrix" class="empty-secondary" data-icon="matrix" data-ru="Матрица 2×2">2×2 matrix</button></div></div>
 <header id="top">
   <div id="document" class="tray">
-    <button id="file-menu" aria-label="Меню доски" aria-controls="files" aria-expanded="false">
+    <button id="file-menu" aria-label="Board menu" data-ru-aria-label="Меню доски" aria-controls="files" aria-expanded="false">
       <img width="30" height="30" src="/favicon.svg" alt="">
       <strong class="wordmark">Meluet</strong>
-      <span id="title">Доска</span><i data-icon="down"></i>
+      <span id="title" data-ru="Доска">Board</span><i data-icon="down"></i>
     </button>
-    <div id="save-state" role="status" data-icon="save"><span>Подключение</span></div>
-    <button id="undo" data-icon="undo" aria-label="Отменить действие" title="Отменить действие · Ctrl+Z"></button>
-    <button id="redo" data-icon="undo" aria-label="Повторить действие" title="Повторить действие · Ctrl+Shift+Z"></button>
-    <button id="mcp-open" data-icon="bridge" title="Подключить помощника через MCP" aria-label="Подключить через MCP">MCP</button>
+    <div id="save-state" role="status" data-icon="save"><span data-ru="Подключение">Connecting</span></div>
+    <button id="undo" data-icon="undo" aria-label="Undo" data-ru-aria-label="Отменить действие" title="Undo · Ctrl+Z" data-ru-title="Отменить действие · Ctrl+Z"></button>
+    <button id="redo" data-icon="undo" aria-label="Redo" data-ru-aria-label="Повторить действие" title="Redo · Ctrl+Shift+Z" data-ru-title="Повторить действие · Ctrl+Shift+Z"></button>
+    <button id="mcp-open" data-icon="bridge" title="Connect an assistant via MCP" data-ru-title="Подключить помощника через MCP" aria-label="Connect via MCP" data-ru-aria-label="Подключить через MCP">MCP</button>
   </div>
   <div id="meeting" class="tray">
-    <button id="participants" aria-label="Участники" title="Участники и ваше имя" aria-expanded="false"><span id="avatars"></span></button>
-    <button id="invite" data-icon="invite" aria-label="Открыть второе окно" title="Открыть второе окно на этом компьютере"></button>
-    <button id="timer-toggle" data-icon="timer" aria-label="Таймер" title="Таймер" aria-expanded="false"><span></span></button>
-    <button id="session-toggle" data-icon="vote" title="Голосование" aria-label="Голосование" aria-expanded="false"><span>Голосование</span></button>
+    <button id="participants" aria-label="Participants" data-ru-aria-label="Участники" title="Participants and your name" data-ru-title="Участники и ваше имя" aria-expanded="false"><span id="avatars"></span></button>
+    <button id="invite" data-icon="invite" aria-label="Open a second window" data-ru-aria-label="Открыть второе окно" title="Open another window on this computer" data-ru-title="Открыть второе окно на этом компьютере"></button>
+    <button id="timer-toggle" data-icon="timer" aria-label="Timer" data-ru-aria-label="Таймер" title="Timer" data-ru-title="Таймер" aria-expanded="false"><span></span></button>
+    <button id="session-toggle" data-icon="vote" title="Voting" data-ru-title="Голосование" aria-label="Voting" data-ru-aria-label="Голосование" aria-expanded="false"><span data-ru="Голосование">Voting</span></button>
   </div>
 </header>
-<button id="templates-open" class="tray" data-icon="templates" aria-expanded="false" aria-controls="studio">Шаблоны</button>
-<section class="tray popup list" id="files" hidden aria-label="Меню доски">
-  <button id="boards-menu" data-icon="copy">Ваши доски</button><hr>
-  <button id="rename" data-icon="edit">Переименовать</button>
-  <button id="new" data-icon="new">Новая доска</button>
-  <button id="demo" data-icon="matrix">Вернуть пример</button><hr>
-  <button id="open-materials" data-icon="new">Ещё элементы</button>
-  <button id="open-projects" data-icon="table">Продукт и проекты</button>
-  <button id="open-mind" data-icon="connect">Карта мыслей</button>
-  <button id="import" data-icon="import">Импорт из файла</button>
-  <button id="export" data-icon="export">Экспорт</button><hr>
-  <button id="file-mcp" data-icon="bridge">Подключить через MCP</button>
-  <button id="file-invite" data-icon="invite">Второе окно</button>
-  <button id="file-profile" data-icon="edit">Моё имя</button>
-  <button id="file-help" data-icon="help">Как работать с доской</button>
+<button id="templates-open" class="tray" data-icon="templates" aria-expanded="false" aria-controls="studio" data-ru="Шаблоны">Templates</button>
+<section class="tray popup list" id="files" hidden aria-label="Board menu" data-ru-aria-label="Меню доски">
+  <button id="boards-menu" data-icon="copy" data-ru="Ваши доски">Your boards</button><hr>
+  <label class="language-choice" for="interface-language">
+    <i data-icon="language"></i><span data-ru="Язык">Language</span>
+    <select id="interface-language">
+      <option lang="en" value="en">English</option>
+      <option lang="ru" value="ru">Русский</option>
+    </select>
+  </label>
+  <button id="rename" data-icon="edit" data-ru="Переименовать">Rename</button>
+  <button id="new" data-icon="new" data-ru="Новая доска">New board</button>
+  <button id="demo" data-icon="matrix" data-ru="Вернуть пример">Restore sample</button><hr>
+  <button id="open-materials" data-icon="new" data-ru="Ещё элементы">More elements</button>
+  <button id="open-projects" data-icon="table" data-ru="Продукт и проекты">Product &amp; projects</button>
+  <button id="open-mind" data-icon="connect" data-ru="Карта мыслей">Mind map</button>
+  <button id="import" data-icon="import" data-ru="Импорт из файла">Import from file</button>
+  <button id="export" data-icon="export" data-ru="Экспорт">Export</button><hr>
+  <button id="file-mcp" data-icon="bridge" data-ru="Подключить через MCP">Connect via MCP</button>
+  <button id="file-invite" data-icon="invite" data-ru="Второе окно">Second window</button>
+  <button id="file-profile" data-icon="edit" data-ru="Моё имя">My name</button>
+  <button id="file-help" data-icon="help" data-ru="Как работать с доской">Board help</button>
   <div id="save-detail" role="status"></div>
 </section>
-<section class="tray popup" id="people" hidden><h2>На доске</h2><div id="people-list"></div><button id="profile">Изменить моё имя</button></section>
-<nav id="tools" class="tray" aria-label="Инструменты">
-  <button data-tool="select" data-icon="select" aria-label="Выбор" aria-pressed="true" data-tip="Выбор · V"></button>
-  <button data-tool="pan" data-icon="pan" aria-label="Рука" data-tip="Рука · H"></button>
+<section class="tray popup" id="people" hidden><h2 data-ru="На доске">On this board</h2><div id="people-list"></div><button id="profile" data-ru="Изменить моё имя">Change my name</button></section>
+<nav id="tools" class="tray" aria-label="Tools" data-ru-aria-label="Инструменты">
+  <button data-tool="select" data-icon="select" aria-label="Select" data-ru-aria-label="Выбор" aria-pressed="true" data-tip="Select · V" data-ru-data-tip="Выбор · V"></button>
+  <button data-tool="pan" data-icon="pan" aria-label="Pan" data-ru-aria-label="Рука" data-tip="Pan · H" data-ru-data-tip="Рука · H"></button>
   <hr>
-  <button data-tool="sticky" data-icon="sticky" aria-label="Стикер" data-tip="Стикер · N"></button>
-  <button data-tool="text" data-icon="text" aria-label="Текст" data-tip="Текст · T"></button>
-  <button data-tool="connect" data-icon="connect" aria-label="Связь" data-tip="Связь · L"></button>
-  <button data-tool="matrix" data-icon="matrix" aria-label="Матрица 2×2" data-tip="Матрица 2×2 · M"></button>
-  <button data-tool="table" data-icon="table" aria-label="Вставить таблицу" data-tip="Вставить таблицу · Ctrl+V"></button>
-  <hr><button id="search" data-icon="search" aria-label="Найти на доске" data-tip="Найти · Ctrl+F"></button>
+  <button data-tool="sticky" data-icon="sticky" aria-label="Sticky note" data-ru-aria-label="Стикер" data-tip="Sticky note · N" data-ru-data-tip="Стикер · N"></button>
+  <button data-tool="text" data-icon="text" aria-label="Text" data-ru-aria-label="Текст" data-tip="Text · T" data-ru-data-tip="Текст · T"></button>
+  <button data-tool="connect" data-icon="connect" aria-label="Connector" data-ru-aria-label="Связь" data-tip="Connector · L" data-ru-data-tip="Связь · L"></button>
+  <button data-tool="matrix" data-icon="matrix" aria-label="2×2 matrix" data-ru-aria-label="Матрица 2×2" data-tip="2×2 matrix · M" data-ru-data-tip="Матрица 2×2 · M"></button>
+  <button data-tool="table" data-icon="table" aria-label="Paste a table" data-ru-aria-label="Вставить таблицу" data-tip="Paste a table · Ctrl+V" data-ru-data-tip="Вставить таблицу · Ctrl+V"></button>
+  <hr><button id="search" data-icon="search" aria-label="Search board" data-ru-aria-label="Найти на доске" data-tip="Find · Ctrl+F" data-ru-data-tip="Найти · Ctrl+F"></button>
 </nav>
 <div id="context" class="tray" hidden>
   <div id="swatches"></div>
-  <button id="edit" data-icon="edit" aria-label="Редактировать" title="Редактировать · Enter"></button>
-  <button id="duplicate" data-icon="copy" aria-label="Дублировать" title="Дублировать · Ctrl+D"></button>
-  <button id="remove" data-icon="trash" aria-label="Удалить" title="Удалить · Delete"></button>
+  <button id="edit" data-icon="edit" aria-label="Edit" data-ru-aria-label="Редактировать" title="Edit · Enter" data-ru-title="Редактировать · Enter"></button>
+  <button id="duplicate" data-icon="copy" aria-label="Duplicate" data-ru-aria-label="Дублировать" title="Duplicate · Ctrl+D" data-ru-title="Дублировать · Ctrl+D"></button>
+  <button id="remove" data-icon="trash" aria-label="Delete" data-ru-aria-label="Удалить" title="Delete · Delete" data-ru-title="Удалить · Delete"></button>
 </div>
-<button id="help" class="tray" title="Как работать с доской · ?" data-icon="help" aria-label="Как работать с доской"></button>
+<button id="help" class="tray" title="Board help · ?" data-ru-title="Как работать с доской · ?" data-icon="help" aria-label="Board help" data-ru-aria-label="Как работать с доской"></button>
 <div id="zoom" class="tray">
-  <button id="zoom-out" data-icon="minus" aria-label="Уменьшить"></button><button id="scale" title="Масштаб 100%">100%</button>
-  <button id="zoom-in" data-icon="plus" aria-label="Увеличить"></button>
-  <button id="fit" data-icon="fit" aria-label="Показать всю доску" title="Показать всю доску · 0"></button>
+  <button id="zoom-out" data-icon="minus" aria-label="Zoom out" data-ru-aria-label="Уменьшить"></button><button id="scale" title="Zoom to 100%" data-ru-title="Масштаб 100%">100%</button>
+  <button id="zoom-in" data-icon="plus" aria-label="Zoom in" data-ru-aria-label="Увеличить"></button>
+  <button id="fit" data-icon="fit" aria-label="Fit board to screen" data-ru-aria-label="Показать всю доску" title="Fit board to screen · 0" data-ru-title="Показать всю доску · 0"></button>
 </div>
-<aside id="session-panel" class="tray" hidden aria-label="Голосование"></aside>
+<aside id="session-panel" class="tray" hidden aria-label="Voting" data-ru-aria-label="Голосование"></aside>
 <div id="timer-popover" class="tray popup" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="hint" hidden></div>
 <div id="connection" role="alert" hidden></div>
 <div id="exchange"></div>
-<dialog id="modal"><div class="modal-head"><h2></h2><button aria-label="Закрыть" data-icon="close" id="dismiss"></button></div><div id="modal-body"></div></dialog>
-<noscript>Для работы доски включите JavaScript в браузере.</noscript>
+<dialog id="modal"><div class="modal-head"><h2></h2><button aria-label="Close" data-ru-aria-label="Закрыть" data-icon="close" id="dismiss"></button></div><div id="modal-body"></div></dialog>
+<noscript data-ru="Для работы доски включите JavaScript в браузере.">Enable JavaScript to use Meluet.</noscript>
 </body>
 </html>

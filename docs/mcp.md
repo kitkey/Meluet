@@ -2,7 +2,7 @@
 
 # Connect Meluet to a Model Context Protocol client
 
-Start the local HTTP server first. On a narrow screen, open the board title menu and choose **Подключить через MCP**. On a wide screen, press **MCP**. Enter the absolute path to the folder containing `mcp_server.py`. The app fills in the current origin and board ID. The path is used in your browser to format the configuration. The app does not check whether that file exists.
+Start the local HTTP server first. On a narrow screen, open the board title menu and choose **Connect via MCP**. On a wide screen, press **MCP**. Enter the absolute path to the folder containing `mcp_server.py`. The app fills in the current origin and board ID. The path is used in your browser to format the configuration. The app does not check whether that file exists.
 
 For clients that accept `mcpServers`, a setup using the default board looks like this. Replace the example path. If your client uses a different configuration format, supply the same command and arguments as a local stdio server.
 

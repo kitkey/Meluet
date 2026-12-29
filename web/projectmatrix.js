@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 /** The same filtered/sorted records as list, kanban and calendar views. */
 export function matrixAxes(o){
   const column=o.tableGroup||0, fields=o.tableFields||[];
@@ -28,32 +29,33 @@ export function matrixCells(o,records){
 }
 export function moveInMatrix(o,move,columnValue,rowValue){
   const axes=matrixAxes(o);
-  if(!axes||!move||move.id!==o.id||o.version!==move.version)throw Error('Таблица изменилась. Повторите перенос.');
+  if(!axes||!move||move.id!==o.id||o.version!==move.version)throw Error(tr('The table changed. Try moving the task again.','Таблица изменилась. Повторите перенос.'));
   const rows=JSON.parse(o.text), record=rows[move.index];
-  if(!Number.isInteger(move.index)||move.index<1||!record)throw Error('Задачи уже нет.');
+  if(!Number.isInteger(move.index)||move.index<1||!record)throw Error(tr('This task no longer exists.','Задачи уже нет.'));
   for(const [col,value]of [[axes.column,columnValue],[axes.row,rowValue]]){
-    if(value!==''&&!o.tableFields[col].options.includes(value))throw Error('Нет такого значения.');
+    if(value!==''&&!o.tableFields[col].options.includes(value))throw Error(tr('This option is unavailable.','Нет такого значения.'));
     while(record.length<=col)record.push('');
     record[col]=value;
   }
   return {text:JSON.stringify(rows)};
 }
 
+const noValue=tr('No value','Без значения');
 const node=(tag,cls,label='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;return n;};
 export function drawMatrix(el,o,records,commit,cell){
   const m=matrixCells(o,records);
-  if(!m){el.append(node('p','table-empty','Выберите два столбца со списками и не более 160 пересечений. Измените представление в параметрах таблицы.'));return;}
+  if(!m){el.append(node('p','table-empty',tr('Choose two dropdown columns with up to 160 combinations, or change the view in table settings.','Выберите два столбца со списками и не более 160 пересечений. Измените представление в параметрах таблицы.')));return;}
   const grid=node('div','project-grid');
   grid.style.gridTemplateColumns='144px repeat('+m.x.length+', minmax(168px,1fr))';
   const labels=records[0].cells, mime='application/x-meluet-matrix';
-  grid.append(node('div','matrix-corner',(labels[m.row]||'Строка')+' ↓   /   '+(labels[m.column]||'Столбец')+' →'));
-  for(const title of m.x)grid.append(node('strong','matrix-top',title||'Без значения'));
+  grid.append(node('div','matrix-corner',(labels[m.row]||tr('Row','Строка'))+' ↓   /   '+(labels[m.column]||tr('Column','Столбец'))+' →'));
+  for(const title of m.x)grid.append(node('strong','matrix-top',title||noValue));
   m.y.forEach((y,j)=>{
-    grid.append(node('strong','matrix-side',y||'Без значения'));
+    grid.append(node('strong','matrix-side',y||noValue));
     m.x.forEach((x,i)=>{
       const bin=node('section','matrix-slot'),items=m.cells.get(i+j*m.x.length)||[];
       bin.dataset.x=x;bin.dataset.y=y;
-      bin.setAttribute('aria-label',(x||'Без значения')+' · '+(y||'Без значения'));
+      bin.setAttribute('aria-label',(x||noValue)+' · '+(y||noValue));
       bin.ondragover=e=>{
         if(!o.locked&&e.dataTransfer.types.includes(mime)){e.preventDefault();bin.classList.add('is-target');}
       };
@@ -82,22 +84,22 @@ export function drawMatrix(el,o,records,commit,cell){
 }
 export function exportMatrix(group,o,records,svg,text){
   const m=matrixCells(o,records);
-  if(!m)throw Error('Укажите два подходящих поля для матрицы.');
+  if(!m)throw Error(tr('Choose two dropdown columns for the matrix.','Укажите два подходящих поля для матрицы.'));
   const margin=132,top=46,w=(o.w-margin)/m.x.length,h=(o.h-top)/m.y.length;
-  if(w<55||h<36)throw Error('Увеличьте размер матрицы для экспорта.');
+  if(w<55||h<36)throw Error(tr('Enlarge the matrix before exporting.','Увеличьте размер матрицы для экспорта.'));
   group.append(svg('rect',{x:o.x,y:o.y,width:o.w,height:o.h,fill:'#f1f1f6'}));
-  m.x.forEach((x,i)=>text(group,x||'Без значения',o.x+margin+i*w+6,o.y+9,w-12,27,15,'#343045','center',600));
+  m.x.forEach((x,i)=>text(group,x||noValue,o.x+margin+i*w+6,o.y+9,w-12,27,15,'#343045','center',600));
   m.y.forEach((y,j)=>{
     const yy=o.y+top+j*h;
-    text(group,y||'Без значения',o.x+6,yy+8,margin-10,h-14,14,'#343045','left',600);
+    text(group,y||noValue,o.x+6,yy+8,margin-10,h-14,14,'#343045','left',600);
     m.x.forEach((x,i)=>{
       const xx=o.x+margin+i*w,items=m.cells.get(i+j*m.x.length)||[];
       group.append(svg('rect',{x:xx,y:yy,width:w,height:h,fill:'#fafaff',stroke:'#d6d5e0'}));
       const q=h/Math.max(1,items.length);
-      if(q<25)throw Error('Увеличьте высоту матрицы перед экспортом, чтобы поместились все задачи.');
+      if(q<25)throw Error(tr('Increase the height of the matrix to fit all tasks before exporting.','Увеличьте высоту матрицы перед экспортом, чтобы поместились все задачи.'));
       items.forEach((r,n)=>{
         group.append(svg('rect',{x:xx+5,y:yy+4+n*q,width:w-10,height:q-8,fill:'#fff',stroke:'#dcdbe8',rx:4}));
-        text(group,r.cells[m.label]||'Без названия',xx+10,yy+6+n*q,w-20,q-10,13,'#302d46','left',550);
+        text(group,r.cells[m.label]||tr('Untitled','Без названия'),xx+10,yy+6+n*q,w-20,q-10,13,'#302d46','left',550);
       });
     });
   });

@@ -1,3 +1,4 @@
+import {tr} from './i18n.js';
 import {isMaterial,materialSVG} from './materials.js';
 import {boxPort} from './boxports.js';
 import {routeAvoiding} from './routing.js';
@@ -6,22 +7,124 @@ const NS='http://www.w3.org/2000/svg';
 const svg=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))if(v!==undefined&&v!==null)el.setAttribute(k,String(v));return el;};
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
 export const paint=(value,fallback)=>value==='none'?'none':hex(value)?value:fallback;
-export const CATEGORIES=[['basic','Основные'],['flow','Блок-схемы'],['uml','UML'],['bpmn','BPMN'],['erd','ERD'],['network','Сети'],['lines','Линии и стрелки'],['icons','Иконки']];
+export const CATEGORIES=[['basic',tr('Basic', 'Основные')],['flow',tr('Flowcharts', 'Блок-схемы')],['uml','UML'],['bpmn','BPMN'],['erd','ERD'],['network',tr('Network', 'Сети')],['lines',tr('Lines and arrows', 'Линии и стрелки')],['icons',tr('Icons', 'Иконки')]];
+// Keep both names searchable regardless of the interface language.
 const groups={
- basic:[['rect','Прямоугольник'],['round','Скруглённый блок'],['ellipse','Эллипс'],['diamond','Ромб'],['triangle','Треугольник'],['pentagon','Пятиугольник'],['hexagon','Шестиугольник'],['octagon','Восьмиугольник'],['parallelogram','Параллелограмм'],['trapezoid','Трапеция'],['document','Документ'],['cylinder','Цилиндр'],['cloud','Облако'],['star','Звезда'],['heart','Сердце'],['pill','Капсула'],['frame','Фрейм'],['label','Подпись'],['polygon','Многоугольник'],['pie','Сектор круга'],['cross','Крест'],['chevron','Шеврон']],
- flow:[['process','Процесс'],['decision','Решение'],['terminator','Начало / конец'],['data','Данные'],['predefined-process','Подпроцесс'],['manual-input','Ручной ввод'],['manual-operation','Ручная операция'],['multiple-documents','Несколько документов'],['database','База данных'],['delay','Задержка'],['preparation','Подготовка'],['offpage','Продолжение'],['junction','Соединение'],['stored-data','Хранилище'],['display','Экран'],['loop-limit','Ограничение цикла']],
- uml:[['uml-class','Класс'],['uml-interface','Интерфейс'],['uml-enum','Перечисление'],['uml-actor','Актор'],['uml-use-case','Сценарий использования'],['uml-package','Пакет'],['uml-component','Компонент'],['uml-node','Узел развёртывания'],['uml-note','Примечание'],['uml-state','Состояние'],['uml-initial','Начальное состояние'],['uml-final','Конечное состояние'],['uml-fork','Разветвление'],['uml-activity','Действие'],['uml-lifeline','Линия жизни']],
- bpmn:[['bpmn-task','Задача'],['bpmn-subprocess','Подпроцесс BPMN'],['bpmn-start','Начальное событие'],['bpmn-intermediate','Промежуточное событие'],['bpmn-end','Конечное событие'],['bpmn-message','Сообщение'],['bpmn-exclusive','Исключающий шлюз'],['bpmn-parallel','Параллельный шлюз'],['bpmn-inclusive','Включающий шлюз'],['bpmn-event-gateway','Событийный шлюз'],['bpmn-pool','Пул'],['bpmn-lane','Дорожка'],['bpmn-data-object','Объект данных'],['bpmn-data-store','Хранилище BPMN'],['bpmn-group','Группа BPMN']],
- erd:[['erd-entity','Сущность'],['erd-weak-entity','Слабая сущность'],['erd-relationship','Связь ERD'],['erd-weak-relationship','Идентифицирующая связь'],['erd-attribute','Атрибут'],['erd-key','Ключевой атрибут'],['erd-multivalue','Многозначный атрибут'],['erd-derived','Производный атрибут'],['erd-table','Таблица сущности']],
- network:[['network-server','Сервер'],['network-database','Сетевая БД'],['network-router','Маршрутизатор'],['network-switch','Коммутатор'],['network-cloud','Облачная сеть'],['network-firewall','Межсетевой экран'],['network-desktop','Рабочая станция'],['network-laptop','Ноутбук'],['network-phone','Мобильное устройство'],['network-user','Пользователь сети'],['network-storage','Дисковое хранилище'],['network-rack','Серверная стойка']],
- lines:[['line','Линия'],['arrow','Стрелка'],['polyline','Ломаная линия'],['double-arrow','Двусторонняя стрелка'],['bent-arrow','Угловая стрелка']]
+ basic:[
+  ['rect','Rectangle', 'Прямоугольник'],
+  ['round','Rounded rectangle', 'Скруглённый блок'],
+  ['ellipse','Ellipse', 'Эллипс'],
+  ['diamond','Diamond', 'Ромб'],
+  ['triangle','Triangle', 'Треугольник'],
+  ['pentagon','Pentagon', 'Пятиугольник'],
+  ['hexagon','Hexagon', 'Шестиугольник'],
+  ['octagon','Octagon', 'Восьмиугольник'],
+  ['parallelogram','Parallelogram', 'Параллелограмм'],
+  ['trapezoid','Trapezoid', 'Трапеция'],
+  ['document','Document', 'Документ'],
+  ['cylinder','Cylinder', 'Цилиндр'],
+  ['cloud','Cloud', 'Облако'],
+  ['star','Star', 'Звезда'],
+  ['heart','Heart', 'Сердце'],
+  ['pill','Pill', 'Капсула'],
+  ['frame','Frame', 'Фрейм'],
+  ['label','Label', 'Подпись'],
+  ['polygon','Polygon', 'Многоугольник'],
+  ['pie','Pie slice', 'Сектор круга'],
+  ['cross','Cross', 'Крест'],
+  ['chevron','Chevron', 'Шеврон']
+ ],
+ flow:[
+  ['process','Process', 'Процесс'],
+  ['decision','Decision', 'Решение'],
+  ['terminator','Start / end', 'Начало / конец'],
+  ['data','Data', 'Данные'],
+  ['predefined-process','Subprocess', 'Подпроцесс'],
+  ['manual-input','Manual input', 'Ручной ввод'],
+  ['manual-operation','Manual operation', 'Ручная операция'],
+  ['multiple-documents','Multiple documents', 'Несколько документов'],
+  ['database','Database', 'База данных'],
+  ['delay','Delay', 'Задержка'],
+  ['preparation','Preparation', 'Подготовка'],
+  ['offpage','Off-page connector', 'Продолжение'],
+  ['junction','Junction', 'Соединение'],
+  ['stored-data','Stored data', 'Хранилище'],
+  ['display','Display', 'Экран'],
+  ['loop-limit','Loop limit', 'Ограничение цикла']
+ ],
+ uml:[
+  ['uml-class','Class', 'Класс'],
+  ['uml-interface','Interface', 'Интерфейс'],
+  ['uml-enum','Enumeration', 'Перечисление'],
+  ['uml-actor','Actor', 'Актор'],
+  ['uml-use-case','Use case', 'Сценарий использования'],
+  ['uml-package','Package', 'Пакет'],
+  ['uml-component','Component', 'Компонент'],
+  ['uml-node','Deployment node', 'Узел развёртывания'],
+  ['uml-note','Note', 'Примечание'],
+  ['uml-state','State', 'Состояние'],
+  ['uml-initial','Initial state', 'Начальное состояние'],
+  ['uml-final','Final state', 'Конечное состояние'],
+  ['uml-fork','Fork', 'Разветвление'],
+  ['uml-activity','Activity', 'Действие'],
+  ['uml-lifeline','Lifeline', 'Линия жизни']
+ ],
+ bpmn:[
+  ['bpmn-task','Task', 'Задача'],
+  ['bpmn-subprocess','BPMN subprocess', 'Подпроцесс BPMN'],
+  ['bpmn-start','Start event', 'Начальное событие'],
+  ['bpmn-intermediate','Intermediate event', 'Промежуточное событие'],
+  ['bpmn-end','End event', 'Конечное событие'],
+  ['bpmn-message','Message', 'Сообщение'],
+  ['bpmn-exclusive','Exclusive gateway', 'Исключающий шлюз'],
+  ['bpmn-parallel','Parallel gateway', 'Параллельный шлюз'],
+  ['bpmn-inclusive','Inclusive gateway', 'Включающий шлюз'],
+  ['bpmn-event-gateway','Event-based gateway', 'Событийный шлюз'],
+  ['bpmn-pool','Pool', 'Пул'],
+  ['bpmn-lane','Lane', 'Дорожка'],
+  ['bpmn-data-object','Data object', 'Объект данных'],
+  ['bpmn-data-store','BPMN data store', 'Хранилище BPMN'],
+  ['bpmn-group','BPMN group', 'Группа BPMN']
+ ],
+ erd:[
+  ['erd-entity','Entity', 'Сущность'],
+  ['erd-weak-entity','Weak entity', 'Слабая сущность'],
+  ['erd-relationship','Relationship', 'Связь ERD'],
+  ['erd-weak-relationship','Identifying relationship', 'Идентифицирующая связь'],
+  ['erd-attribute','Attribute', 'Атрибут'],
+  ['erd-key','Key attribute', 'Ключевой атрибут'],
+  ['erd-multivalue','Multivalued attribute', 'Многозначный атрибут'],
+  ['erd-derived','Derived attribute', 'Производный атрибут'],
+  ['erd-table','Entity table', 'Таблица сущности']
+ ],
+ network:[
+  ['network-server','Server', 'Сервер'],
+  ['network-database','Network database', 'Сетевая БД'],
+  ['network-router','Router', 'Маршрутизатор'],
+  ['network-switch','Switch', 'Коммутатор'],
+  ['network-cloud','Cloud network', 'Облачная сеть'],
+  ['network-firewall','Firewall', 'Межсетевой экран'],
+  ['network-desktop','Workstation', 'Рабочая станция'],
+  ['network-laptop','Laptop', 'Ноутбук'],
+  ['network-phone','Mobile device', 'Мобильное устройство'],
+  ['network-user','Network user', 'Пользователь сети'],
+  ['network-storage','Storage', 'Дисковое хранилище'],
+  ['network-rack','Server rack', 'Серверная стойка']
+ ],
+ lines:[
+  ['line','Line', 'Линия'],
+  ['arrow','Arrow', 'Стрелка'],
+  ['polyline','Polyline', 'Ломаная линия'],
+  ['double-arrow','Double-headed arrow', 'Двусторонняя стрелка'],
+  ['bent-arrow','Elbow arrow', 'Угловая стрелка']
+ ]
 };
-export const SHAPES=Object.entries(groups).flatMap(([category,rows])=>rows.map(([key,label])=>({key,label,category,width:key==='frame'||key==='bpmn-pool'?480:key==='bpmn-lane'?480:key==='uml-class'||key==='erd-table'?230:key==='uml-actor'?100:180,height:key==='frame'||key==='bpmn-pool'?300:key==='bpmn-lane'?110:key==='uml-class'||key==='erd-table'?180:key==='uml-actor'?170:key==='line'||key==='arrow'||key==='double-arrow'?48:110,aliases:key.replaceAll('-',' ')})));
+export const SHAPES=Object.entries(groups).flatMap(([category,rows])=>rows.map(([key,en,ru])=>({key,label:tr(en,ru),category,width:key==='frame'||key==='bpmn-pool'?480:key==='bpmn-lane'?480:key==='uml-class'||key==='erd-table'?230:key==='uml-actor'?100:180,height:key==='frame'||key==='bpmn-pool'?300:key==='bpmn-lane'?110:key==='uml-class'||key==='erd-table'?180:key==='uml-actor'?170:key==='line'||key==='arrow'||key==='double-arrow'?48:110,aliases:[key.replaceAll('-',' '),en,ru].join(' ')})));
 const BY_KEY=new Map(SHAPES.map(s=>[s.key,s]));
 export function shapeDefinition(key){return BY_KEY.get(key)||{key,label:key.startsWith('icon-')?key.slice(5).replaceAll('-',' '):key,category:key.startsWith('icon-')?'icons':'basic',width:key.startsWith('icon-')?100:180,height:key.startsWith('icon-')?100:110};}
 export const isPointShape=key=>['line','arrow','polyline','polygon','double-arrow','bent-arrow'].includes(key);
 export function defaultPoints(key){return key==='polygon'?[[.5,.04],[.96,.4],[.8,.94],[.2,.94],[.04,.4]]:key==='polyline'||key==='bent-arrow'?[[.06,.2],[.52,.2],[.52,.8],[.94,.8]]:[[.04,.5],[.96,.5]];}
-export function defaultText(key){return key.startsWith('icon-')||isPointShape(key)||['uml-actor','uml-initial','uml-final','bpmn-start','bpmn-end','bpmn-intermediate'].includes(key)?'':key==='uml-class'?'Класс\n+ атрибут: Тип\n+ метод()':key==='erd-table'?'Сущность\nPK  id\n    название':shapeDefinition(key).label;}
+export function defaultText(key){return key.startsWith('icon-')||isPointShape(key)||['uml-actor','uml-initial','uml-final','bpmn-start','bpmn-end','bpmn-intermediate'].includes(key)?'':key==='uml-class'?tr('Class\n+ attribute: Type\n+ method()', 'Класс\n+ атрибут: Тип\n+ метод()'):key==='erd-table'?tr('Entity\nPK  id\n    name', 'Сущность\nPK  id\n    название'):shapeDefinition(key).label;}
 const polygon=(p)=>'M '+p.map(v=>v.join(' ')).join(' L ')+' Z';
 const paths={
  rect:'M2 2H98V98H2Z',round:'M15 2H85Q98 2 98 15V85Q98 98 85 98H15Q2 98 2 85V15Q2 2 15 2Z',

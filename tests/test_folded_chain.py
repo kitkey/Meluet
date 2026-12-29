@@ -4,11 +4,22 @@ from pathlib import Path
 import test_mcp
 from mcp_server import BoardError
 from mcp_templates import build,Drawing,_graph
+from language import language
 
 def chain(n):return {'nodes':[{'id':str(i),'label':'Task '+str(i)} for i in range(n)],'edges':[{'from':str(i),'to':str(i+1),'label':'next'} for i in range(n-1)]}
 class FoldedChain(unittest.TestCase):
  def test_default_golden_and_optin_preserve_all(self):
-  default=chain(24);gold=json.loads((Path(__file__).parent/'fixtures/folded_chain.default24.json').read_text(encoding='utf8'));self.assertEqual(build('graph',default,'fold'),gold)
+  default=chain(24)
+  gold=json.loads((Path(__file__).parent/'fixtures/folded_chain.default24.json').read_text(encoding='utf8'))
+  token=language.set('ru')
+  try:
+   self.assertEqual(build('graph',default,'fold'),gold)
+  finally:
+   language.reset(token)
+  label=next(o for o in gold['objects'] if o['id']=='fold_47')
+  self.assertEqual(label['text'],'Сеть зависимостей')
+  label['text']='Dependency graph'
+  self.assertEqual(build('graph',default,'fold'),gold)
   for n in (1,24,25,150):
    spec=chain(n);random.Random(42).shuffle(spec['nodes']);spec['edges'].reverse();
    if spec['edges']:spec['edges'][0].update(fromPort={'side':'right','offset':.25},toPort={'side':'left','offset':.75})
