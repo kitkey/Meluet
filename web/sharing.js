@@ -18,7 +18,7 @@ async function request(payload,path='/api/sharing',requestBoard=board(),requestE
 }
 function permissions(){
  document.documentElement.dataset.access=state.role;
- window.SvodAccess={...state};window.dispatchEvent(new Event('svod-access'));const caption=state.pending?'Проверяем доступ…':state.enabled?labels[state.role]:'';if(badge.textContent!==caption)badge.textContent=caption;
+ window.MeluetAccess={...state};window.dispatchEvent(new Event('meluet-access'));const caption=state.pending?'Проверяем доступ…':state.enabled?labels[state.role]:'';if(badge.textContent!==caption)badge.textContent=caption;
  const restricted=['viewer','commenter','anonymous'].includes(state.role);
  const selector='#undo,#redo,#rename,#new,#demo,#import,#boards-menu,#open-projects,#open-materials,#templates-open,#timer-toggle,#session-toggle,#duplicate,#remove,#edit,#swatches button,#tools button[data-tool]:not([data-tool="pan"]):not([data-tool="select"]),.wb-shapes-launcher,.media-toolbar button:not(#comments-open),.media-toolbar input,#context button,.layers-panel button,.layers-panel input,.layers-panel select,.table-editor button,.table-editor input,.table-editor textarea,.table-editor select,.table-record select,.matrix-card select,.sprint-change,.mindtree-editor button,.mindtree-editor input,.wb-inspector button:not(.wb-close):not(.wb-inspector-expand),.wb-inspector input,.wb-inspector textarea,.wb-inspector select';
  for(const b of document.querySelectorAll(selector)){
@@ -70,7 +70,7 @@ function render(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden){sheet.hidden=true;launch.focus();}});
 new MutationObserver(()=>permissions()).observe(document.body,{childList:true,subtree:true});
-window.addEventListener('svod-board',changeAccessBoard,{capture:true});
+window.addEventListener('meluet-board',changeAccessBoard,{capture:true});
 permissions();
 setInterval(()=>{if(board()!==currentBoard||state.enabled)void refresh();},2000);
 await refresh();

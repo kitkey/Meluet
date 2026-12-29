@@ -415,7 +415,7 @@ def _chart(spec,d):
 def build(kind,spec,prefix='mcp',title=None):
     if not isinstance(spec,dict):raise ValueError('spec must be an object')
     d=Drawing(prefix,title or spec.get('title') or {'graph':'Сеть зависимостей','flowchart':'Схема процесса',
-              'mindmap':'Карта идей','roadmap':'Дорожная карта','chart':'Данные и решения','heatmap':'Тепловая карта','sequence':'Диаграмма последовательности'}.get(kind,'Свод'))
+              'mindmap':'Карта идей','roadmap':'Дорожная карта','chart':'Данные и решения','heatmap':'Тепловая карта','sequence':'Диаграмма последовательности'}.get(kind,'Meluet'))
     if kind in ('graph','flowchart'):_graph(spec,d)
     elif kind=='mindmap':_mindmap(spec,d)
     elif kind=='roadmap':_roadmap(spec,d)

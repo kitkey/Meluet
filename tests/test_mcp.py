@@ -98,7 +98,7 @@ class Layouts(unittest.TestCase):
 
 class Integration(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(prefix='svod-mcp-')
+        self.tmp=tempfile.TemporaryDirectory(prefix='meluet-mcp-')
         self.http=server.Server(0,server.Store(Path(self.tmp.name)/'board.json'))
         self.thread=threading.Thread(target=self.http.serve_forever,daemon=True);self.thread.start()
         self.url=f'http://127.0.0.1:{self.http.server_port}'

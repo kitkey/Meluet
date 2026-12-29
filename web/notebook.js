@@ -27,11 +27,11 @@ function sourcePanel(store,showDialog){
   const boardId=store.getBoardId();
   const address=new URL(location.origin);
   const title=document.createElement('p');
-  title.textContent='Укажите папку «Свода» на компьютере с помощником. Скопируйте конфигурацию в клиент с поддержкой MCP по stdio. Оставьте сервер доски запущенным.';
+  title.textContent='Укажите папку Meluet на компьютере с помощником. Скопируйте конфигурацию в клиент с поддержкой MCP по stdio. Оставьте сервер доски запущенным.';
   const label=document.createElement('label');
   label.textContent='Папка с mcp_server.py';
   const path=document.createElement('input');
-  path.placeholder='D:\\Svod';
+  path.placeholder='D:\\Meluet';
   path.autocomplete='off';
   label.append(path);
   const preview=document.createElement('textarea');
@@ -41,7 +41,7 @@ function sourcePanel(store,showDialog){
   preview.spellcheck=false;
   const notice=document.createElement('p');
   notice.className='mcp-note';
-  notice.textContent='Запуск откроет помощнику локальный сервер, включая другие доступные доски. Для доски с ограниченным доступом передайте ключ отдельно через SVOD_ACCESS_TOKEN.';
+  notice.textContent='Запуск откроет помощнику локальный сервер, включая другие доступные доски. Для доски с ограниченным доступом передайте ключ отдельно через MELUET_ACCESS_TOKEN.';
   const actions=document.createElement('div');
   actions.className='modal-actions';
   const status=document.createElement('span');
@@ -51,8 +51,8 @@ function sourcePanel(store,showDialog){
   const update=()=>{
     const value=path.value.trim().replace(/^"(.*)"$/,'$1').replace(/\\/g,'/');
     const ok=/^(?:[a-z]:\/|\/)/i.test(value)&&!/[<>"|?*\x00-\x1f]/.test(value);
-    const dir=ok?value.replace(/\/+$/,''):'<папка Свода>';
-    preview.value=JSON.stringify({mcpServers:{svod:{command:'python',
+    const dir=ok?value.replace(/\/+$/,''):'<папка Meluet>';
+    preview.value=JSON.stringify({mcpServers:{meluet:{command:'python',
       args:[dir+'/mcp_server.py','--url',address.origin,'--board',boardId]}}},null,2);
     copy.disabled=!ok;
     status.textContent=value&&!ok?'Нужен полный путь к папке.':'';

@@ -402,7 +402,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         if getattr(self, '_access_cookie', None):
-            self.send_header('Set-Cookie', 'svod_access=' + self._access_cookie + '; HttpOnly; SameSite=Strict; Path=/')
+            self.send_header('Set-Cookie', 'meluet_access=' + self._access_cookie + '; HttpOnly; SameSite=Strict; Path=/')
         if getattr(self, '_participant_cookie', None):
             name, credential = self._participant_cookie
             self.send_header('Set-Cookie', name + '=' + credential + '; HttpOnly; SameSite=Strict; Path=/')
@@ -445,7 +445,7 @@ class Handler(BaseHTTPRequestHandler):
                 except AccessError: pass
                 self.send_response(303)
                 self.send_header('Location', '/?board=' + who['board'])
-                if not keep_owner: self.send_header('Set-Cookie', 'svod_access=' + token + '; HttpOnly; SameSite=Strict; Path=/')
+                if not keep_owner: self.send_header('Set-Cookie', 'meluet_access=' + token + '; HttpOnly; SameSite=Strict; Path=/')
                 self.send_header('Referrer-Policy', 'no-referrer')
                 self.send_header('Cache-Control', 'no-store')
                 self.send_header('Content-Length', '0')

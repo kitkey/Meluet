@@ -2,7 +2,7 @@ import {formats,makeFile,attachment,attachView,recognize} from './extramedia.js'
 import {isMaterial,names,emoji,examples,inputs,activity,materialObjects,spinnerResult,votePatch,safeLink} from './materials.js';
 const node=(tag,label='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=label;return el;};
 const button=(text,action,cls='')=>{const b=node('button',text,cls);b.type='button';b.onclick=action;return b;};
-const editor=()=>['owner','editor'].includes(window.SvodAccess?.role);
+const editor=()=>['owner','editor'].includes(window.MeluetAccess?.role);
 const labels={...names,upload:'Видео, GIF или PDF',ink:'Распознать рисунок',org:'Оргструктура',grid:'Сетка'};
 const groups=[['Для работы',['paper-doc','paper-code','paper-notes','paper-link','paper-emoji','upload']],['Для встречи',['paper-poll','paper-scale','paper-wheel','paper-stack','paper-flip']],['Для схем',['org','grid','ink']]];
 export function initMaterials({store,canvas,studio,toast,getMe}){
@@ -127,8 +127,8 @@ export function initMaterials({store,canvas,studio,toast,getMe}){
       const clean=attachView(original,body);
       dlg.addEventListener('close',clean,{once:true});
       const shutdown=()=>{clean();if(token===epoch&&dlg.open)dlg.close();};
-      window.addEventListener('svod-board',shutdown,{once:true});
-      dlg.addEventListener('close',()=>window.removeEventListener('svod-board',shutdown),{once:true});
+      window.addEventListener('meluet-board',shutdown,{once:true});
+      dlg.addEventListener('close',()=>window.removeEventListener('meluet-board',shutdown),{once:true});
    }else if(key==='upload'){
       const input=node('input');input.type='file';input.accept=formats;input.setAttribute('aria-label','Выберите файл');
       input.style.maxWidth='100%';

@@ -31,14 +31,14 @@ export function tablePatch(o,action,row,column,value,values){
  return {...patch,text:JSON.stringify(rows)};
 }
 export function renderTable(el,o,onPatch=()=>{}){
- let cellPending=false;const commitCell=async patch=>{if(cellPending)return;cellPending=true;const controls=[...el.querySelectorAll('input,select,button.sprint-change')];controls.forEach(n=>n.disabled=true);try{await onPatch(patch);}finally{cellPending=false;controls.forEach(n=>{if(n.isConnected&&el.contains(n))n.disabled=!!o.locked||!['owner','editor'].includes(window.SvodAccess?.role||'owner');});}};
+ let cellPending=false;const commitCell=async patch=>{if(cellPending)return;cellPending=true;const controls=[...el.querySelectorAll('input,select,button.sprint-change')];controls.forEach(n=>n.disabled=true);try{await onPatch(patch);}finally{cellPending=false;controls.forEach(n=>{if(n.isConnected&&el.contains(n))n.disabled=!!o.locked||!['owner','editor'].includes(window.MeluetAccess?.role||'owner');});}};
  const records=tableRows(o),headers=records[0].cells,cols=Math.max(1,...records.map(r=>r.cells.length));el.classList.toggle('wb-table-kanban',o.tableView==='kanban');
  const cell=(value,index,c,head=false)=>{const n=document.createElement('div');n.className='wb-cell'+(head?' wb-cell-head':'');n.dataset.cell=index+','+c;
  if(o.tableMetric&&(head||c===cols-1)){
    n.dataset.readonly='true';
-   if(!head)n.classList.add('svod-calculated');
+   if(!head)n.classList.add('meluet-calculated');
    n.title=head?'Заголовок расчётной таблицы':'Пересчитывается при изменении исходных чисел';
- }n.textContent=head?value||'':formatCell(o,c,value||'');const f=fieldAt(o,c);if(!head&&['checkbox','select'].includes(f.type)){n.replaceChildren();let input;if(f.type==='checkbox'){input=document.createElement('input');input.type='checkbox';input.checked=value==='true';input.indeterminate=!value;input.onchange=()=>commitCell(tablePatch(o,'set_cell',index,c,input.checked?'true':'false'));}else{input=document.createElement('select');input.add(new Option('Без значения',''));for(const option of f.options)input.add(new Option(option,option));input.value=value||'';input.onchange=()=>commitCell(tablePatch(o,'set_cell',index,c,input.value));}input.style.maxWidth='100%';input.style.font='inherit';input.disabled=!!o.locked||!['owner','editor'].includes(window.SvodAccess?.role||'owner');input.setAttribute('aria-label',(headers[c]||'Поле')+' · строка '+index);input.ondblclick=e=>e.stopPropagation();n.append(input);}return n;};
+ }n.textContent=head?value||'':formatCell(o,c,value||'');const f=fieldAt(o,c);if(!head&&['checkbox','select'].includes(f.type)){n.replaceChildren();let input;if(f.type==='checkbox'){input=document.createElement('input');input.type='checkbox';input.checked=value==='true';input.indeterminate=!value;input.onchange=()=>commitCell(tablePatch(o,'set_cell',index,c,input.checked?'true':'false'));}else{input=document.createElement('select');input.add(new Option('Без значения',''));for(const option of f.options)input.add(new Option(option,option));input.value=value||'';input.onchange=()=>commitCell(tablePatch(o,'set_cell',index,c,input.value));}input.style.maxWidth='100%';input.style.font='inherit';input.disabled=!!o.locked||!['owner','editor'].includes(window.MeluetAccess?.role||'owner');input.setAttribute('aria-label',(headers[c]||'Поле')+' · строка '+index);input.ondblclick=e=>e.stopPropagation();n.append(input);}return n;};
  const planner=!!o.tableTimeline && fieldAt(o,o.tableGroup||0).type==='select' && !!matrixAxes(o);
  el.classList.toggle('wb-sprint',planner);
  if(planner){
@@ -47,7 +47,7 @@ export function renderTable(el,o,onPatch=()=>{}){
    for(const [key,name] of [['grid','Таблица'],['kanban','Канбан'],['matrix','Матрица'],['timeline','Календарный план']]){
      const b=document.createElement('button');b.type='button';b.className='sprint-change';b.textContent=name;b.dataset.sprintMode=key;
      b.setAttribute('aria-pressed',String((o.tableView||'grid')===key));
-     b.disabled=!!o.locked||!['owner','editor'].includes(window.SvodAccess?.role);
+     b.disabled=!!o.locked||!['owner','editor'].includes(window.MeluetAccess?.role);
      b.onclick=e=>{e.stopPropagation();if((o.tableView||'grid')!==key)commitCell({tableView:key});};bar.append(b);
    }
    const count=document.createElement('span');count.textContent='Задач в выборке · '+(records.length-1);bar.append(count);
@@ -63,10 +63,10 @@ export function renderTable(el,o,onPatch=()=>{}){
   el.style.gridTemplateColumns=`repeat(${Math.max(1,groups.size)},minmax(120px,1fr))`;
   for(const [name,items]of groups){
    const lane=document.createElement('section');lane.className='table-kanban-lane';lane.dataset.laneIndex=String(el.querySelectorAll('.table-kanban-lane').length);lane.dataset.status=name;const h=document.createElement('h3');h.textContent=(name||'Без значения')+' · '+items.length;lane.append(h);
-   lane.ondragover=e=>{if(!o.locked&&e.dataTransfer.types.includes('application/x-svod-table-row')){e.preventDefault();lane.classList.add('is-drop-target');}};lane.ondragleave=()=>lane.classList.remove('is-drop-target');
-   lane.ondrop=e=>{e.preventDefault();e.stopPropagation();lane.classList.remove('is-drop-target');if(o.locked)return;try{const data=JSON.parse(e.dataTransfer.getData('application/x-svod-table-row'));if(data.table!==o.id||data.version!==o.version||!Number.isInteger(data.row))return;commitCell(tablePatch(o,'set_cell',data.row,column,name));}catch{}};
+   lane.ondragover=e=>{if(!o.locked&&e.dataTransfer.types.includes('application/x-meluet-table-row')){e.preventDefault();lane.classList.add('is-drop-target');}};lane.ondragleave=()=>lane.classList.remove('is-drop-target');
+   lane.ondrop=e=>{e.preventDefault();e.stopPropagation();lane.classList.remove('is-drop-target');if(o.locked)return;try{const data=JSON.parse(e.dataTransfer.getData('application/x-meluet-table-row'));if(data.table!==o.id||data.version!==o.version||!Number.isInteger(data.row))return;commitCell(tablePatch(o,'set_cell',data.row,column,name));}catch{}};
    for(const r of items){
-    const card=document.createElement('article');card.className='table-record';card.dataset.record=String(r.index);card.draggable=!o.locked;card.onpointerdown=e=>{if(e.target.closest('select,button'))return;e.stopPropagation();};card.ondragstart=e=>{if(o.locked){e.preventDefault();return;}e.stopPropagation();e.dataTransfer.setData('application/x-svod-table-row',JSON.stringify({table:o.id,row:r.index,version:o.version}));e.dataTransfer.effectAllowed='move';};
+    const card=document.createElement('article');card.className='table-record';card.dataset.record=String(r.index);card.draggable=!o.locked;card.onpointerdown=e=>{if(e.target.closest('select,button'))return;e.stopPropagation();};card.ondragstart=e=>{if(o.locked){e.preventDefault();return;}e.stopPropagation();e.dataTransfer.setData('application/x-meluet-table-row',JSON.stringify({table:o.id,row:r.index,version:o.version}));e.dataTransfer.effectAllowed='move';};
     const status=document.createElement('select');status.className='table-record-status';status.setAttribute('aria-label',(headers[column]||'Группа')+' · строка '+r.index);status.disabled=!!o.locked;for(const key of groups.keys())status.add(new Option(key||'Без значения',key));status.value=r.cells[column]||'';status.onchange=()=>commitCell(tablePatch(o,'set_cell',r.index,column,status.value));card.append(status);
     for(let c=0;c<cols;c++){if(c===column)continue;const label=document.createElement('small');label.dataset.col=String(c);label.textContent=headers[c]||'Столбец '+(c+1);const node=cell(r.cells[c],r.index,c);node.dataset.col=String(c);
      if(planner&&fieldAt(o,c).type==='select')node.dataset.rank=String(fieldAt(o,c).options.indexOf(r.cells[c]));

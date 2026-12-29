@@ -87,7 +87,7 @@ export function initEstimate({store,canvas,toast=()=>{},onTool=()=>{}}){
   if(busy)for(const b of dialog.querySelectorAll('button,select'))if(b.textContent!=='Закрыть')b.disabled=true;
  }
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- window.addEventListener('svod-board',()=>{if(dialog.open){epoch++;state=null;notice='Доска сменилась. Откройте оценку заново.';clearInterval(timer);render();}});
+ window.addEventListener('meluet-board',()=>{if(dialog.open){epoch++;state=null;notice='Доска сменилась. Откройте оценку заново.';clearInterval(timer);render();}});
  window.addEventListener('beforeunload',event=>{if(pending||drafts.size){event.preventDefault();event.returnValue='';}});
  return {open};
 }

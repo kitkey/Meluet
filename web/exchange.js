@@ -55,7 +55,7 @@ export function captureExportSnapshot(store,{allowPending=false,hasLocalEdits=()
 }
 
 export function initExchange({root=document.body,store,toast=()=>{},getViewportCenter=()=>({x:0,y:0}),fit=()=>{},hasLocalEdits=()=>false,canConfirm=()=>true,getWriteFailures=()=>0}) {
-  const importBoard=async(board,revision)=>{if(window.SvodAccess&&window.SvodAccess.role!=='owner')throw Error('Замена доски из резервной копии доступна владельцу. Табличные данные можно добавить без замены.');await store.send({type:'replace',revision,board});};
+  const importBoard=async(board,revision)=>{if(window.MeluetAccess&&window.MeluetAccess.role!=='owner')throw Error('Замена доски из резервной копии доступна владельцу. Табличные данные можно добавить без замены.');await store.send({type:'replace',revision,board});};
   const addNotes=async(notes,{layout,origin})=>{
     if(notes.length>500)throw new Error('Можно добавить до 500 стикеров за один раз. Разделите таблицу на части.');
     const groups=[...new Set(notes.map(note=>note.group))];
@@ -74,7 +74,7 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
   root.append(dialog);
   let previousFocus,exportTimer,exchangeSession=0;
   const invalidateImport=()=>{exchangeSession++;};
-  window.addEventListener('svod-board',invalidateImport);
+  window.addEventListener('meluet-board',invalidateImport);
   function stopExportWatch(){clearInterval(exportTimer);exportTimer=undefined;}
   function close() { exchangeSession++;stopExportWatch();dialog.close(); previousFocus?.focus(); }
   dialog.addEventListener('close',stopExportWatch);
@@ -219,7 +219,7 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
   }
   function openExport() {
     shell('Сохранить результат');
-    dialog.append(element('p','exchange-help','JSON сохраняет все объекты и связи. SVG — векторное изображение, PNG — растровое. Оба изображения содержат исходную доску: импортируйте их обратно в Свод, чтобы продолжить редактирование. CSV — итоги голосования.'));
+    dialog.append(element('p','exchange-help','JSON сохраняет все объекты и связи. SVG — векторное изображение, PNG — растровое. Оба изображения содержат исходную доску: импортируйте их обратно в Meluet, чтобы продолжить редактирование. CSV — итоги голосования.'));
     const boardId=store.getBoardId?.(),offered=captureExportSnapshot(store,{allowPending:true,boardId}),failureCount=getWriteFailures();
     const actions=element('div','exchange-export-actions');
     const status=element('p','exchange-error');status.setAttribute('role','status');status.dataset.exportStatus='';
@@ -264,7 +264,7 @@ export function initExchange({root=document.body,store,toast=()=>{},getViewportC
     dialog.append(element('p','exchange-help','PDF сохраняет видимые объекты как изображения. Каждый кадр — отдельная страница, в порядке сверху вниз и слева направо. Максимум 50 страниц. Для редактирования сохраните JSON.'));
     dialog.append(status,choices,actions);refresh();exportTimer=setInterval(refresh,100);
   }
-  return {openImport,openExport,openTable:openImport,destroy(){exchangeSession++;window.removeEventListener('svod-board',invalidateImport);stopExportWatch();dialog.remove();}};
+  return {openImport,openExport,openTable:openImport,destroy(){exchangeSession++;window.removeEventListener('meluet-board',invalidateImport);stopExportWatch();dialog.remove();}};
 }
 
 function element(tag,className='',text=''){const node=document.createElement(tag);node.className=className;node.textContent=text;return node;}
@@ -329,7 +329,7 @@ export async function boardSVG(board){
   const b=objectBounds(nodes),edgeGeometry=new Map();let x=b.x-48,y=b.y-48,right=b.x+b.w+48,bottom=b.y+b.h+48;
   for(const o of objects.filter(o=>o.type==='edge')){const g=connectorGeometry(o,board.objects);if(g){edgeGeometry.set(o.id,g);const r=g.bounds;x=Math.min(x,r.x-48);y=Math.min(y,r.y-48);right=Math.max(right,r.x+r.w+48);bottom=Math.max(bottom,r.y+r.h+48);}}
   const w=right-x,h=bottom-y,root=svgNode('svg',{xmlns:SVGNS,viewBox:`${x} ${y} ${w} ${h}`,width:w,height:h});
-  const metadata=svgNode('metadata',{id:'svod-board'});metadata.textContent=serializeBoard(board);root.append(metadata);
+  const metadata=svgNode('metadata',{id:'meluet-board'});metadata.textContent=serializeBoard(board);root.append(metadata);
   root.append(svgNode('rect',{x,y,width:w,height:h,fill:'#f8f8fb'}));
   const defs=svgNode('defs');root.append(defs);
   const {objectOrder}=await import('./layers.js');const ordered=[...objects].sort((a,b)=>objectOrder(board,a)-objectOrder(board,b));
@@ -397,7 +397,7 @@ export async function boardSVG(board){
 export async function renderBoardSVG(board){const {source}=await boardSVG(board);downloadFile('doska.svg',source,'image/svg+xml');}
 function crc32(bytes){let crc=-1;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^-1)>>>0;}
 function pngMetadata(bytes,source){
-  const head=new TextEncoder().encode('svod-board\0\0\0\0\0'),content=new TextEncoder().encode(source),data=new Uint8Array(head.length+content.length);data.set(head);data.set(content,head.length);
+  const head=new TextEncoder().encode('meluet-board\0\0\0\0\0'),content=new TextEncoder().encode(source),data=new Uint8Array(head.length+content.length);data.set(head);data.set(content,head.length);
   const chunk=new Uint8Array(data.length+12),view=new DataView(chunk.buffer);view.setUint32(0,data.length);chunk.set([105,84,88,116],4);chunk.set(data,8);view.setUint32(data.length+8,crc32(chunk.subarray(4,data.length+8)));
   const result=new Uint8Array(bytes.length+chunk.length);result.set(bytes.subarray(0,bytes.length-12));result.set(chunk,bytes.length-12);result.set(bytes.subarray(bytes.length-12),bytes.length-12+chunk.length);return result;
 }
@@ -412,14 +412,14 @@ export async function renderBoardPNG(board){
 export async function readBoardFile(file){
   if(file.size>64000000)throw Error('Файл больше 64 МБ. Выберите меньший файл.');
   const ext=file.name.toLowerCase();
-  if(ext.endsWith('.svg')){const xml=new DOMParser().parseFromString(await file.text(),'image/svg+xml');if(xml.querySelector('parsererror'))throw Error('SVG повреждён.');const meta=xml.querySelector('metadata[id="svod-board"]');if(!meta)throw Error('В SVG нет объектов доски. Нужен экспорт Свода.');return validateBoard(meta.textContent);}
+  if(ext.endsWith('.svg')){const xml=new DOMParser().parseFromString(await file.text(),'image/svg+xml');if(xml.querySelector('parsererror'))throw Error('SVG повреждён.');const meta=xml.querySelector('metadata[id="meluet-board"],metadata[id="svod-board"]');if(!meta)throw Error('В SVG нет объектов доски. Нужен экспорт Meluet.');return validateBoard(meta.textContent);}
   if(ext.endsWith('.png')){const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length<20||bytes[0]!==137||bytes[1]!==80||bytes[2]!==78||bytes[3]!==71)throw Error('PNG повреждён.');
     const view=new DataView(bytes.buffer);let offset=8;
     while(offset+12<=bytes.length){const size=view.getUint32(offset);if(size>bytes.length-offset-12)throw Error('Некорректная длина PNG.');const type=new TextDecoder().decode(bytes.subarray(offset+4,offset+8)),payload=bytes.subarray(offset+8,offset+8+size);
-      if(type==='iTXt'){const zero=payload.indexOf(0),key=new TextDecoder().decode(payload.subarray(0,zero));if(key==='svod-board'){
+      if(type==='iTXt'){const zero=payload.indexOf(0),key=new TextDecoder().decode(payload.subarray(0,zero));if(key==='meluet-board'||key==='svod-board'){
         if(crc32(bytes.subarray(offset+4,offset+8+size))!==view.getUint32(offset+8+size))throw Error('Данные доски в PNG повреждены.');
         if(zero<0||payload[zero+1]!==0)throw Error('Сжатые метаданные не поддерживаются.');let pos=zero+3;for(let i=0;i<2;i++){const end=payload.indexOf(0,pos);if(end<0)throw Error('Метаданные PNG повреждены.');pos=end+1;}return validateBoard(new TextDecoder('utf-8',{fatal:true}).decode(payload.subarray(pos)));}}
       offset+=size+12;
-    }const error=Error('В PNG нет объектов доски. Нужен экспорт Свода.');error.code='no-board-metadata';throw error;
+    }const error=Error('В PNG нет объектов доски. Нужен экспорт Meluet.');error.code='no-board-metadata';throw error;
   }return validateBoard(await file.text());
 }

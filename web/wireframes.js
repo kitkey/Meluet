@@ -9,7 +9,7 @@ export function initWireframes({store,canvas,toast=()=>{},fit=()=>{},onTool=()=>
  const select=values=>{const n=node('select');for(const[value,label]of values){const o=node('option',label);o.value=value;n.append(o);}return n;};
  const pattern=field('Вид макета',select(WIREFRAME_PATTERNS)),viewport=field('Экран',select([['desktop','Desktop · 1120 px'],['mobile','Мобильный · 390 px']])),heading=field('Заголовок',node('input')),primary=field('Основная кнопка',node('input')),count=field('Карточек / строк',node('input')),labels=field('Подписи, по одной на строку',node('textarea'));heading.maxLength=100;heading.placeholder='Название экрана';primary.maxLength=40;primary.value='Продолжить';count.type='number';count.min=1;count.max=8;count.value='4';labels.rows=4;labels.maxLength=648;labels.placeholder='Оставьте пустым для примера';
  let session=0,activeWrite=0,busy=false,previewValid=false,opener=null;
- const editable=()=>window.SvodAccess?.pending!==true&&['owner','editor'].includes(window.SvodAccess?.role||'owner');
+ const editable=()=>window.MeluetAccess?.pending!==true&&['owner','editor'].includes(window.MeluetAccess?.role||'owner');
  const spec=()=>({pattern:pattern.value,viewport:viewport.value,title:heading.value,primary:primary.value,count:Number(count.value),labels:labels.value});
  function access(){for(const n of options.querySelectorAll('input,textarea,select'))n.disabled=busy||!editable();add.disabled=busy||!editable()||!previewValid;if(!editable())status.textContent='Режим просмотра. Добавление доступно владельцу или редактору.';}
  function renderPreview(){
@@ -23,7 +23,7 @@ export function initWireframes({store,canvas,toast=()=>{},fit=()=>{},onTool=()=>
  function close(){session++;activeWrite++;busy=false;dialog.close();opener?.focus?.({preventScroll:true});}
  dismiss.onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
  options.addEventListener('input',renderPreview);options.addEventListener('change',renderPreview);
- const changedBoard=()=>{if(dialog.open)close();},changedAccess=()=>{if(dialog.open)access();},resized=()=>{if(dialog.open)renderPreview();};window.addEventListener('svod-board',changedBoard);window.addEventListener('svod-access',changedAccess);window.addEventListener('resize',resized);
+ const changedBoard=()=>{if(dialog.open)close();},changedAccess=()=>{if(dialog.open)access();},resized=()=>{if(dialog.open)renderPreview();};window.addEventListener('meluet-board',changedBoard);window.addEventListener('meluet-access',changedAccess);window.addEventListener('resize',resized);
  form.onsubmit=async e=>{
   e.preventDefault();if(busy)return;const epoch=session,origin=store.getBoardId?.(),current=()=>epoch===session&&origin===store.getBoardId?.()&&dialog.open;let write=0;
   try{
@@ -32,5 +32,5 @@ export function initWireframes({store,canvas,toast=()=>{},fit=()=>{},onTool=()=>
   }catch(error){if(current()){status.textContent=error.message;toast(error.message);}}
   finally{if(write===activeWrite&&current()){busy=false;access();}}
  };
- return{open(){if(dialog.open)return;opener=document.activeElement;session++;dialog.showModal();renderPreview();access();pattern.focus();},destroy(){session++;activeWrite++;window.removeEventListener('svod-board',changedBoard);window.removeEventListener('svod-access',changedAccess);window.removeEventListener('resize',resized);dialog.remove();}};
+ return{open(){if(dialog.open)return;opener=document.activeElement;session++;dialog.showModal();renderPreview();access();pattern.focus();},destroy(){session++;activeWrite++;window.removeEventListener('meluet-board',changedBoard);window.removeEventListener('meluet-access',changedAccess);window.removeEventListener('resize',resized);dialog.remove();}};
 }

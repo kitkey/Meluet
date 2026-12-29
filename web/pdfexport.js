@@ -9,7 +9,7 @@ export function pdfDocument(pages){
  const add=value=>{const bytes=typeof value==='string'?encoder.encode(value):value;chunks.push(bytes);length+=bytes.length;};
  const object=(id,value)=>{offsets[id]=length;add(`${id} 0 obj\n`);add(value);add('\nendobj\n');};
  const stream=(id,dictionary,data)=>{offsets[id]=length;add(`${id} 0 obj\n<< ${dictionary} /Length ${data.length} >>\nstream\n`);add(data);add('\nendstream\nendobj\n');};
- add('%PDF-1.4\n%Svod local export\n');
+ add('%PDF-1.4\n%Meluet local export\n');
  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
  object(2,`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`);
  pages.forEach((p,i)=>{const page=3+i*3,image=page+2;

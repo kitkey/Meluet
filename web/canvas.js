@@ -106,7 +106,7 @@ export class CanvasBoard{
  on(target,event,fn,opts){target.addEventListener(event,fn,opts);this.handlers.push(()=>target.removeEventListener(event,fn,opts));}
  find(id){return this.objects.find(o=>o.id===id)||this.edges.find(o=>o.id===id);}
  get selection(){return[...this.selectedIds].map(id=>this.find(id)).filter(Boolean);}
- canEdit(){return window.SvodAccess?.pending!==true&&["owner","editor"].includes(window.SvodAccess?.role);}
+ canEdit(){return window.MeluetAccess?.pending!==true&&["owner","editor"].includes(window.MeluetAccess?.role);}
  async send(changes){if(!this.canEdit())return null;try{let state;for(let i=0;i<changes.length;i+=950){state=await this.cb.send?.({type:'batch',changes:changes.slice(i,i+950)});if(state)this.setState(state);}return state;}catch(error){this.cb.toast?.(error.message||'Не удалось сохранить правку. Повторите после обновления.');this.render(true);return null;}}
  destroy(){cancelAnimationFrame(this.editVisibilityFrame);this.handlers.forEach(fn=>fn());this.host.innerHTML='';}
  point(e){const r=this.host.getBoundingClientRect();return{x:(e.clientX-r.left-this.view.x)/this.view.z,y:(e.clientY-r.top-this.view.y)/this.view.z};}

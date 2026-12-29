@@ -37,7 +37,7 @@ def local_server(data):
 class PodcastTest(unittest.TestCase):
     def test_example_and_restart(self):
         demo = json.loads((ROOT / 'demo.json').read_text('utf-8'))
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'SVOD_ACCESS_TOKEN': ''}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'MELUET_ACCESS_TOKEN': ''}):
             with local_server(Path(tmp)) as url:
                 initial = Board(url).state()
                 with contextlib.redirect_stdout(io.StringIO()) as output:
@@ -61,7 +61,7 @@ class PodcastTest(unittest.TestCase):
     def test_move_then_reschedule(self):
         for english in (False, True):
             with self.subTest(english=english), tempfile.TemporaryDirectory() as tmp, \
-                    patch.dict(os.environ, {'SVOD_ACCESS_TOKEN': ''}), local_server(Path(tmp)) as url:
+                    patch.dict(os.environ, {'MELUET_ACCESS_TOKEN': ''}), local_server(Path(tmp)) as url:
                 output = io.StringIO()
                 moved = {}
 
@@ -96,6 +96,28 @@ class PodcastTest(unittest.TestCase):
         with patch('builtins.input', return_value=''), self.assertRaisesRegex(RuntimeError, 'No date'):
             podcast.reschedule(inspect_only, 'Thursday', english=True)
         self.assertEqual(calls, ['board_inspect'])
+
+
+    def test_editable_png_examples(self):
+        for english, locale in ((False, 'ru'), (True, 'en')):
+            with self.subTest(locale=locale):
+                data = (ROOT / 'examples' / f'podcast.{locale}.png').read_bytes()
+                self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+                pos = 8
+                boards = []
+                while pos < len(data):
+                    length = int.from_bytes(data[pos:pos + 4], 'big')
+                    tag = data[pos + 4:pos + 8]
+                    body = data[pos + 8:pos + 8 + length]
+                    pos += 12 + length
+                    if tag == b'iTXt' and b'sbor-board' in body:
+                        boards.append(json.loads(body[body.index(b'{'):])['board'])
+                self.assertEqual(len(boards), 1)
+                board = boards[0]
+                self.assertEqual(board['voting']['votes'], {})
+                for obj in board['objects'].values():
+                    obj.pop('version', None)
+                self.assertEqual((board['title'], board['objects']), podcast.podcast_map(english))
 
 
 if __name__ == '__main__':

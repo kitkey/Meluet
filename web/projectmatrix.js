@@ -45,7 +45,7 @@ export function drawMatrix(el,o,records,commit,cell){
   if(!m){el.append(node('p','table-empty','Выберите два столбца со списками и не более 160 пересечений. Измените представление в параметрах таблицы.'));return;}
   const grid=node('div','project-grid');
   grid.style.gridTemplateColumns='144px repeat('+m.x.length+', minmax(168px,1fr))';
-  const labels=records[0].cells, mime='application/x-svod-matrix';
+  const labels=records[0].cells, mime='application/x-meluet-matrix';
   grid.append(node('div','matrix-corner',(labels[m.row]||'Строка')+' ↓   /   '+(labels[m.column]||'Столбец')+' →'));
   for(const title of m.x)grid.append(node('strong','matrix-top',title||'Без значения'));
   m.y.forEach((y,j)=>{

@@ -169,7 +169,7 @@ export function createSync(options = {}) {
       // Closing a presentation can republish its old frame in onBoard. Clear
       // the board-scoped payload after all callbacks, before the new heartbeat.
       presence.presentation={active:false,frameId:'',sequence:0};
-      const next=new URL(location.href);if(id==='default')next.searchParams.delete('board');else next.searchParams.set('board',id);history.replaceState(null,'',next);window.dispatchEvent(new Event('svod-board'));
+      const next=new URL(location.href);if(id==='default')next.searchParams.delete('board');else next.searchParams.set('board',id);history.replaceState(null,'',next);window.dispatchEvent(new Event('meluet-board'));
       this.start();
     },
     hasPending: () => queue.length>0,
@@ -188,7 +188,7 @@ export function createSync(options = {}) {
       updateStatus();
     },
     send(cmd) {
-      const access=window.SvodAccess,role=access?.role;
+      const access=window.MeluetAccess,role=access?.role;
       const comment=cmd.type==='comment'||(cmd.type==='batch'&&Array.isArray(cmd.changes)&&cmd.changes.length&&cmd.changes.every(c=>c.action==='create'&&c.object?.shape==='comment'));
       if(access?.pending===true)return Promise.reject(new Error('Проверяем права доступа. Подождите.'));
       if(!['owner','editor'].includes(role)&&!(role==='commenter'&&comment))return Promise.reject(new Error('У вашей роли нет прав на изменение.'));

@@ -1,6 +1,6 @@
-[Русский](mcp.ru.md) · [Svod](../README.en.md)
+[Русский](mcp.ru.md) · [Meluet](../README.en.md)
 
-# Connect Svod to a Model Context Protocol client
+# Connect Meluet to a Model Context Protocol client
 
 Start the local HTTP server first. On a narrow screen, open the board title menu and choose **Подключить через MCP**. On a wide screen, press **MCP**. Enter the absolute path to the folder containing `mcp_server.py`. The app fills in the current origin and board ID. The path is used in your browser to format the configuration. The app does not check whether that file exists.
 
@@ -9,10 +9,10 @@ For clients that accept `mcpServers`, a setup using the default board looks like
 ```json
 {
   "mcpServers": {
-    "svod": {
+    "meluet": {
       "command": "python",
       "args": [
-        "/absolute/path/to/Svod/mcp_server.py",
+        "/absolute/path/to/Meluet/mcp_server.py",
         "--url", "http://127.0.0.1:18776",
         "--board", "default"
       ]
@@ -38,7 +38,7 @@ Other tools include `board_edit`, `board_align`, `board_connect`, `board_comment
 
 ## Access boundaries
 
-The initial board sets the starting view. A client can switch between boards on the server if its credentials allow it. For a restricted board, pass an appropriate key through the client's secret environment as `SVOD_ACCESS_TOKEN`. Keep keys out of prompts and repository files. A separate local instance with its own data directory is useful for demos.
+The initial board sets the starting view. A client can switch between boards on the server if its credentials allow it. For a restricted board, pass an appropriate key through the client's secret environment as `MELUET_ACCESS_TOKEN`. Keep keys out of prompts and repository files. A separate local instance with its own data directory is useful for demos.
 
 The HTTP server binds to `127.0.0.1`. The browser does not need a connection to an AI service. A connected client or model may send data outside your computer according to its own configuration.
 

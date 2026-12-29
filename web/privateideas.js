@@ -21,7 +21,7 @@ async function request(payload){
 }
 function close(){panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.focus();}
 function sharingOff(){
- return !window.SvodAccess?.pending&&window.SvodAccess?.enabled===false;
+ return !window.MeluetAccess?.pending&&window.MeluetAccess?.enabled===false;
 }
 function exchangePrompt(){
  const header=el('header');

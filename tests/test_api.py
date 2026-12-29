@@ -27,7 +27,9 @@ class HTTPIntegration(unittest.TestCase):
         self.start()
 
     def start(self):
-        self.log = (self.data / "server.log").open("ab")
+        # Keep the child process log outside the data fixture. On Windows,
+        # inherited handles can outlive the launcher during teardown.
+        self.log = tempfile.TemporaryFile(mode="w+b")
         self.process = subprocess.Popen(
             [sys.executable, "-B", str(ROOT / "server.py"), "--port", str(self.port),
              "--data-dir", str(self.data)], cwd=ROOT, stdout=self.log, stderr=self.log,
@@ -35,7 +37,8 @@ class HTTPIntegration(unittest.TestCase):
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
             if self.process.poll() is not None:
-                self.fail((self.data / "server.log").read_text(encoding="utf-8", errors="replace"))
+                self.log.seek(0)
+                self.fail(self.log.read().decode("utf-8", errors="replace"))
             try:
                 if self.request("GET", "/api/health")[0] == 200:
                     return

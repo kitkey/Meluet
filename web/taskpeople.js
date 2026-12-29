@@ -1,7 +1,7 @@
 /** Public presence references, never authorization/account credentials. */
 const actorID=/^[A-Za-z0-9_-]{1,128}$/;
 export const validParticipantActor=value=>typeof value==='string'&&(value===''||actorID.test(value));
-export function participants(ctx,access=globalThis.window?.SvodAccess){
+export function participants(ctx,access=globalThis.window?.MeluetAccess){
  const me=ctx.getMe?.()||{},map=new Map(),add=(p,self=false)=>{if(!p||typeof p.actor!=='string'||!actorID.test(p.actor)||map.has(p.actor))return;map.set(p.actor,{actor:p.actor,name:(String(p.name||'').trim()||'Участник').slice(0,160),self,online:true});};
  const selfActor=access?.enabled&&access.role!=='owner'&&typeof access.actor==='string'&&actorID.test(access.actor)?access.actor:me.actor;
  add({...me,actor:selfActor},true);for(const peer of ctx.getPeers?.()||[])add(peer);

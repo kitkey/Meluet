@@ -28,10 +28,10 @@ def initial():
                 final=None, participants={}, receipts={}, scaleId='points')
 
 def cookie_name(board, token):
-    return 'svod_estimate_' + hashlib.sha256((board + ':' + token).encode()).hexdigest()[:24]
+    return 'meluet_estimate_' + hashlib.sha256((board + ':' + token).encode()).hexdigest()[:24]
 
 def participant(headers, board, token):
-    supplied = headers.get('X-Svod-Estimate-Participant')
+    supplied = headers.get('X-Meluet-Estimate-Participant')
     if supplied is not None:
         return supplied
     cookie = SimpleCookie()

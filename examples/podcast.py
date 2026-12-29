@@ -137,7 +137,7 @@ def create(url, *, english=False, interactive=False):
 
         try:
             rpc('initialize', protocolVersion='2025-03-26', capabilities={},
-                clientInfo={'name': 'svod-example', 'version': '1'})
+                clientInfo={'name': 'meluet-example', 'version': '1'})
             title, objects = podcast_map(english)
             call('board_create', title=title, dry_run=True)
             board = call('board_create', title=title, select=True, dry_run=False)
@@ -165,7 +165,7 @@ def create(url, *, english=False, interactive=False):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Create a separate podcast map on a running Svod instance.')
+    parser = argparse.ArgumentParser(description='Create a separate podcast map on a running Meluet instance.')
     parser.add_argument('--url', required=True, help='http://127.0.0.1:18776')
     parser.add_argument('--english', action='store_true', help='Use English text on the map.')
     parser.add_argument('--interactive', action='store_true', help='Wait for Enter and reschedule the pilot via MCP.')

@@ -1,8 +1,8 @@
 import {validateTask} from './taskdata.js';
 /** User-initiated object clipboard. Ordinary text, image and editor events pass through. */
-export const OBJECT_MIME='application/x-svod-objects+json';
+export const OBJECT_MIME='application/x-meluet-objects+json';
 export const MAX_CLIPBOARD_OBJECTS=950;
-const FORMAT='svod.objects',MAX_TEXT=3*1024*1024,ID=/^[A-Za-z0-9_-]{1,128}$/;
+const FORMAT='meluet.objects',MAX_TEXT=3*1024*1024,ID=/^[A-Za-z0-9_-]{1,128}$/;
 const tooLarge=raw=>raw.length>MAX_TEXT||new TextEncoder().encode(raw).byteLength>MAX_TEXT;
 const types=new Set(['sticky','text','shape','matrix','table','edge','layer','task']);
 const node=o=>o.type!=='edge'&&o.type!=='layer';
@@ -40,11 +40,11 @@ export function clonePayload(payload,{center,ordinal=1,idFactory=()=>crypto.rand
 }
 export function initObjectClipboard({canvas,store,getState,inEditor,toast=()=>{}}){
  let lastRaw='',ordinal=0,requestSerial=0;
- const invalidate=()=>{requestSerial++;lastRaw='';ordinal=0;};window.addEventListener('svod-board',invalidate);window.addEventListener('pagehide',invalidate);
+ const invalidate=()=>{requestSerial++;lastRaw='';ordinal=0;};window.addEventListener('meluet-board',invalidate);window.addEventListener('pagehide',invalidate);
  const onCopy=e=>{if(e.defaultPrevented||!canvas.host.contains(e.target)||inEditor(e.target))return;try{const raw=selectionPayload(getState(),canvas.selectedIds);if(!raw||!e.clipboardData)return;e.clipboardData.setData(OBJECT_MIME,raw);e.clipboardData.setData('text/plain',raw);e.preventDefault();toast('Объекты скопированы.');}catch(error){toast(error.message);}};
  const onPaste=e=>{
   if(e.defaultPrevented||!canvas.host.contains(e.target)||inEditor(e.target))return;
-  const plain=e.clipboardData?.getData('text/plain')||'',raw=e.clipboardData?.getData(OBJECT_MIME)||(plain.startsWith('{"format":"svod.objects",')?plain:'');if(!raw)return;
+  const plain=e.clipboardData?.getData('text/plain')||'',raw=e.clipboardData?.getData(OBJECT_MIME)||(plain.startsWith('{"format":"meluet.objects",')?plain:'');if(!raw)return;
   e.preventDefault();e.stopImmediatePropagation();if(!canvas.canEdit()){toast('Эта доска доступна только для просмотра.');return;}
   try{const payload=parsePayload(raw);if(raw!==lastRaw){lastRaw=raw;ordinal=0;}const copies=clonePayload(payload,{center:canvas.center(),ordinal:++ordinal}),boardId=store.getBoardId?.(),origin=document.activeElement,ticket=++requestSerial;
    // One atomic batch stays in the existing write queue and has one undo entry.
@@ -55,5 +55,5 @@ export function initObjectClipboard({canvas,store,getState,inEditor,toast=()=>{}
   }catch(error){toast(error.message||'Не удалось прочитать объекты из буфера обмена.');}
  };
  document.addEventListener('copy',onCopy);document.addEventListener('paste',onPaste,true);
- return{destroy(){invalidate();window.removeEventListener('svod-board',invalidate);window.removeEventListener('pagehide',invalidate);document.removeEventListener('copy',onCopy);document.removeEventListener('paste',onPaste,true);}};
+ return{destroy(){invalidate();window.removeEventListener('meluet-board',invalidate);window.removeEventListener('pagehide',invalidate);document.removeEventListener('copy',onCopy);document.removeEventListener('paste',onPaste,true);}};
 }

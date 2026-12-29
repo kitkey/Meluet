@@ -9,7 +9,7 @@ const button=(caption,cls,action)=>{
 const field=(caption,control)=>{
   const label=make('label','studio-field',caption); label.append(control); return label;
 };
-const writable=()=>['editor','owner'].includes(window.SvodAccess?.role);
+const writable=()=>['editor','owner'].includes(window.MeluetAccess?.role);
 const paths={
   backlog:'M3 4h18v16H3z M9 4v16 M15 4v16 M5 8h2 M11 11h2 M17 8h2',
   rice:'M4 20V12h3v8z M11 20V8h3v12z M18 20V4h3v16z',

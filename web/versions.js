@@ -15,6 +15,6 @@ button.onclick=async()=>{const opened=++session;const api=(method,body)=>{if(ope
  restore.onclick=()=>run(async()=>{const v=versions.find(v=>v.id===list.value);const result=await api('POST',{action:'restore',id:list.value,title:Array.from(v.name).slice(0,140).join('')+' · восстановлено'});status.replaceChildren(make('span','Новая доска создана. '));const link=make('a','Открыть восстановленную доску');link.href='/?board='+result.id;link.target='_blank';link.rel='noopener';status.append(link);});
  dialog.showModal();try{versions=(await api('GET')).versions;render();}catch(e){status.textContent=e.message;save.disabled=restore.disabled=true;}
 };
-const access=()=>{button.hidden=!!window.SvodAccess&&window.SvodAccess.role!=='owner';};window.addEventListener('svod-access',access);access();
+const access=()=>{button.hidden=!!window.MeluetAccess&&window.MeluetAccess.role!=='owner';};window.addEventListener('meluet-access',access);access();
 
-window.addEventListener('svod-board',()=>{session++;busy=false;versions=[];if(dialog.open)dialog.close();});
+window.addEventListener('meluet-board',()=>{session++;busy=false;versions=[];if(dialog.open)dialog.close();});

@@ -34,7 +34,7 @@ class PrivateIdeasTests(SharingTests):
 
     def ideas(self, credentials, payload=None):
         parent, child = credentials
-        return self.call('/api/ideas', payload, parent, {'X-Svod-Participant': child})
+        return self.call('/api/ideas', payload, parent, {'X-Meluet-Participant': child})
 
     def post(self, credentials, action, **kw):
         return self.ideas(credentials, dict(action=action, opId=uuid.uuid4().hex, **kw))

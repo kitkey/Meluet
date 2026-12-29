@@ -37,7 +37,7 @@ class Sharing:
         cookie = SimpleCookie()
         try: cookie.load(headers.get('Cookie', ''))
         except Exception: return ''
-        return cookie['svod_access'].value if 'svod_access' in cookie else ''
+        return cookie['meluet_access'].value if 'meluet_access' in cookie else ''
 
     def identity(self, token, board=None):
         with self.lock:

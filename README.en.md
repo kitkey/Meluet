@@ -1,6 +1,6 @@
 [Русский](README.md) · [Controls](docs/start.en.md) · [Connect an assistant](docs/mcp.md)
 
-# Svod
+# Meluet
 
 **A local whiteboard you and your AI assistant can edit together.** Drag a sticky note. Let your assistant change the date on the next one over MCP. Both edits stick.
 
@@ -8,11 +8,11 @@
 
 [See the whole board](docs/desktop.en.png) · [Read the demo code](examples/podcast.py)
 
-There are 41 objects on this board. Even the waveform in the middle is made of individual shapes. A script plays the assistant in this demo. After rescheduling the pilot, it checks that the other 40 objects are exactly as you left them.
+The board has 41 objects. A script plays the assistant in this demo. After rescheduling the pilot, it checks that the other 40 objects are exactly as you left them.
 
 ## Run locally
 
-All you need is Python 3.11 or later and a browser. Svod runs offline, with no account or package installs. The editor interface is in Russian. The interactive demo below creates a board in English.
+All you need is Python 3.11 or later and a browser. Meluet runs offline, with no account or package installs. The editor interface is in Russian. The interactive demo below creates a board in English.
 
 On Windows, double-click **Старт.cmd**. Or run this from the project directory instead.
 
@@ -21,6 +21,12 @@ python -B -X utf8 server.py --open
 ```
 
 The [sample board](http://127.0.0.1:18776/) opens in your browser. Double-click a note, type something and press **Ctrl+Enter**. Press **0** to fit the whole board on screen.
+
+### You can drag the notes in this PNG
+
+[Open the podcast PNG](examples/podcast.en.png) and use **Download raw file** to save the original. Click the board title, choose **Новая доска** (new board), give it a name and click **Создать чистую** (create blank). Choose **Импорт из файла** (import from file) and select the PNG. Confirm replacing the blank board.
+
+Now drag a note. The PNG embeds the whole board, right down to the individual bars in the waveform. Send the original as a file when sharing it. Image compression tools may strip the board data.
 
 ## Try the demo without an API key
 

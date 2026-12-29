@@ -11,7 +11,7 @@ export function initLivePresentation({store,presentation,menu,toast}){
  const dialog=el('dialog',undefined,'live-follow-dialog');dialog.setAttribute('aria-label','Живой показ ведущего');const header=el('header'),title=el('h2','Показ ведущего'),leave=el('button','Вернуться к доске');leave.type='button';header.append(title,leave);const viewport=el('div',undefined,'live-follow-viewport');dialog.append(header,viewport);document.body.append(dialog);
  const localView=initPresentationView({host:viewport});dialog.insertBefore(localView.controls,viewport);
  let peers=[],active=false,sequence=0,following=null,renderToken=0,paintTimer=null,lastKey='',refreshTimer=null,lastRevision=-1;
- function publish(){const role=window.SvodAccess?.role||'owner';if(!['owner','editor'].includes(role)){active=false;return;}store.setPresence({presentation:{active,frameId:presentation.frameId||'',sequence:++sequence}});broadcast.textContent=active?'Завершить общий показ':'Начать общий показ';mirror.textContent=active?'Завершить показ':'Общий показ';broadcast.setAttribute('aria-pressed',String(active));mirror.setAttribute('aria-pressed',String(active));}
+ function publish(){const role=window.MeluetAccess?.role||'owner';if(!['owner','editor'].includes(role)){active=false;return;}store.setPresence({presentation:{active,frameId:presentation.frameId||'',sequence:++sequence}});broadcast.textContent=active?'Завершить общий показ':'Начать общий показ';mirror.textContent=active?'Завершить показ':'Общий показ';broadcast.setAttribute('aria-pressed',String(active));mirror.setAttribute('aria-pressed',String(active));}
  function toggle(){active=!active;publish();if(active)toast('Общий показ включён. Участники могут добровольно присоединиться через меню доски.');}
  broadcast.onclick=toggle;mirror.onclick=toggle;
  function stop(){localView.reset(null);following=null;renderToken++;lastKey='';clearTimeout(paintTimer);if(dialog.open)dialog.close();document.getElementById('file-menu').focus();}
@@ -30,7 +30,7 @@ export function initLivePresentation({store,presentation,menu,toast}){
  }
  function schedule(){clearTimeout(paintTimer);paintTimer=setTimeout(paint,90);}
  follow.onclick=()=>{const person=peers.filter(p=>p.presentation?.active).sort((a,b)=>a.actor.localeCompare(b.actor))[0];if(!person)return;presentation.close();following=person.actor;lastKey='';menu.hidden=true;dialog.showModal();leave.focus();schedule();};
- document.querySelector('.present-dialog').addEventListener('svod-slide',()=>{if(active)publish();});document.querySelector('.present-dialog').addEventListener('close',()=>{if(active){active=false;publish();}});
+ document.querySelector('.present-dialog').addEventListener('meluet-slide',()=>{if(active)publish();});document.querySelector('.present-dialog').addEventListener('close',()=>{if(active){active=false;publish();}});
  dialog.addEventListener('keydown',e=>{if(localView.key(e))return;if(e.key==='Escape'){e.preventDefault();stop();}if(['Delete','Backspace'].includes(e.key)||(e.ctrlKey||e.metaKey)&&['z','y','d','v','x'].includes(e.key.toLowerCase()))e.preventDefault();e.stopPropagation();});
  return {
   onPresence(list){peers=list.filter(p=>p.actor!==store.actor);const current=peers.filter(p=>p.presentation?.active).sort((a,b)=>a.actor.localeCompare(b.actor))[0];follow.disabled=!current;follow.textContent=current?'Следовать показу · '+current.name:'Показ ведущего';if(following)schedule();},

@@ -30,11 +30,11 @@ def initial():
 def cookie_name(board, token):
     # Keep the participant when navigating between boards or invitations.
     scope = hashlib.sha256((board + ':' + token).encode()).hexdigest()[:24]
-    return 'svod_participant_' + scope
+    return 'meluet_participant_' + scope
 
 
 def participant(headers, board, token):
-    supplied = headers.get('X-Svod-Participant')
+    supplied = headers.get('X-Meluet-Participant')
     if supplied is not None:
         return supplied
     cookie = SimpleCookie()

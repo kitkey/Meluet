@@ -6,14 +6,14 @@ export function initStories({store,canvas,toast=()=>{},fit=()=>{},onTool=()=>{}}
  const dialog=make('dialog',undefined,'stories-dialog'),head=make('header',undefined,'stories-head'),heading=make('h2','Карта пользовательских историй'),closeButton=make('button','Закрыть');heading.id='stories-heading-'+crypto.randomUUID();dialog.setAttribute('aria-labelledby',heading.id);closeButton.type='button';head.append(heading,closeButton);
  const help=make('p','Действия → задачи → истории. Релиз задаёт горизонтальную полосу; перенос меняет только эту карту. Все элементы редактируются и на холсте.','stories-help'),status=make('p','', 'stories-status'),body=make('div',undefined,'stories-body');status.setAttribute('role','status');dialog.append(head,help,status,body);document.body.append(dialog);
  let mapId='',busy=false,generation=0,activeWrite=0,boardId=null,opener=null,timer=null,lastRevision=null;
- const editable=()=>['owner','editor'].includes(window.SvodAccess?.role||'owner');
+ const editable=()=>['owner','editor'].includes(window.MeluetAccess?.role||'owner');
  const button=(label,action)=>{const b=make('button',label);b.type='button';b.onclick=action;return b;};
  const field=(label,control)=>{const wrap=make('label',label);control.setAttribute('aria-label',label);wrap.append(control);return wrap;};
  const input=(value='',multiline=false)=>{const n=make(multiline?'textarea':'input');n.value=value;n.maxLength=500;if(multiline)n.rows=3;return n;};
  const select=(items,value)=>{const n=make('select');for(const o of items){const option=make('option',o.name||o.text||o.id);option.value=o.id;n.append(option);}if(value)n.value=value;return n;};
  function close(){generation++;activeWrite++;busy=false;clearInterval(timer);timer=null;dialog.close();opener?.focus?.({preventScroll:true});}
  closeButton.onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- const boardChanged=()=>{if(dialog.open)close();};window.addEventListener('svod-board',boardChanged);
+ const boardChanged=()=>{if(dialog.open)close();};window.addEventListener('meluet-board',boardChanged);
  async function run(command){
   if(busy)return;
   const captured=store.getBoardId?.(),token=generation,current=()=>token===generation&&captured===store.getBoardId?.()&&dialog.open;let write=0;
@@ -48,5 +48,5 @@ export function initStories({store,canvas,toast=()=>{},fit=()=>{},onTool=()=>{}}
   }body.append(list);disable();
  }
  function disable(){if(!editable()){status.textContent='Режим просмотра: изменение доступно владельцу или редактору.';body.querySelectorAll('input,textarea,select,button').forEach(n=>n.disabled=n.dataset.storiesNavigation!=='true');}}
- return{open(){if(dialog.open)return;opener=document.activeElement;boardId=store.getBoardId?.();generation++;render();dialog.showModal();closeButton.focus();timer=setInterval(()=>{if(boardId!==store.getBoardId?.())return close();if(store.getState()?.revision!==lastRevision&&!busy){if(body.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))status.textContent='Доска изменилась. Незавершённый ввод сохранён; при конфликте обновите форму.';else render();}},1000);},destroy(){generation++;activeWrite++;busy=false;clearInterval(timer);window.removeEventListener('svod-board',boardChanged);dialog.remove();}};
+ return{open(){if(dialog.open)return;opener=document.activeElement;boardId=store.getBoardId?.();generation++;render();dialog.showModal();closeButton.focus();timer=setInterval(()=>{if(boardId!==store.getBoardId?.())return close();if(store.getState()?.revision!==lastRevision&&!busy){if(body.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))status.textContent='Доска изменилась. Незавершённый ввод сохранён; при конфликте обновите форму.';else render();}},1000);},destroy(){generation++;activeWrite++;busy=false;clearInterval(timer);window.removeEventListener('meluet-board',boardChanged);dialog.remove();}};
 }

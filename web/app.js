@@ -62,7 +62,7 @@ const store=createSync({onState:render,onStatus:status,onPresence:showPeers,onEr
 const hues=['#6244db','#147668','#a54970','#3a68a7','#af532b','#674b99'];
 const index=Number.parseInt(store.actor.slice(0,6),16);
 let me={actor:store.actor,name:'Участник '+(index%90+10),color:hues[index%hues.length]};
-try {me.name=sessionStorage.getItem('svod.'+store.actor)||me.name;}catch{}
+try {me.name=sessionStorage.getItem('meluet.'+store.actor)||me.name;}catch{}
 store.setPresence(me);
 
 const canvas=new CanvasBoard($('canvas'),{
@@ -133,7 +133,7 @@ function render(next){
   const old=board;
   board=next;
   $('canvas').removeAttribute('aria-busy');$('canvas').style.pointerEvents='';
-  document.title=board.title+' · Свод';
+  document.title=board.title+' · Meluet';
   $('title').textContent=board.title;
   $('file-menu').title=board.title+' · Меню доски';
   $('empty').hidden=Object.keys(board.objects).length>0 || !['select','pan'].includes(tool);
@@ -297,7 +297,7 @@ function dismissModal(){
 }
 function updateRestoreControls(){
   const view=restoreView;if(!view?.apply)return;
-  const editable=['owner','editor'].includes(window.SvodAccess?.role);
+  const editable=['owner','editor'].includes(window.MeluetAccess?.role);
   const pending=store.hasPending()||restoringDrafts.has(view.entry.id);
   view.apply.disabled=view.phase!=='ready'||!view.target||view.target.locked||!editable||pending||store.getBoardId()!==view.entry.context.boardId;
   view.refresh.disabled=view.phase==='saving';
@@ -346,7 +346,7 @@ async function applyDraft(view){
   const {entry}=view;
   try{
     if(store.hasPending())throw Error('Дождитесь сохранения текущих правок.');
-    if(!['owner','editor'].includes(window.SvodAccess?.role))throw Error('Для восстановления нужны права редактора.');
+    if(!['owner','editor'].includes(window.MeluetAccess?.role))throw Error('Для восстановления нужны права редактора.');
     const command=draftRestoreCommand(entry,view.target,store.getBoardId());
     restoringDrafts.add(entry.id);view.phase='saving';view.status.textContent='Сохраняем текст…';updateRestoreControls();updateRecovery();
     const state=await store.send(command),object=state?.objects?.[entry.context.objectId];
@@ -363,7 +363,7 @@ async function applyDraft(view){
 function profile(){
   promptForm({title:'Ваше имя на доске',value:me.name,max:30,onSubmit:name=>{
     me.name=name;
-    try{sessionStorage.setItem('svod.'+store.actor,name);}catch{}
+    try{sessionStorage.setItem('meluet.'+store.actor,name);}catch{}
     store.setPresence({name});showPeers(peers);
   }});
 }
@@ -390,12 +390,12 @@ function search(){
   };
   query.oninput();query.focus();
 }
-function replace(demo){
+function restoreDemo(){
   const {revision}=board;
-  promptForm({title:demo?'Вернуть пример?':'Новая доска',value:demo?undefined:'Без названия',
+  promptForm({title:'Вернуть пример?',
     body:'Текущая доска у всех участников, голоса и история отмены будут заменены. Сохраните копию через «Экспорт», если хотите вернуться к ней.',
-    label:demo?'Вернуть пример':'Создать',onSubmit:async title=>{
-      const next=demo?await fetch('/demo.json').then(r=>r.json()):{title,objects:{}};
+    label:'Вернуть пример',onSubmit:async ()=>{
+      const next=await fetch('/demo.json').then(r=>r.json());
       await store.send({type:'replace',revision,board:next});canvas.select(null);togglePanel(false);fit();
     }});
 }
@@ -418,8 +418,8 @@ function duplicate(){
 }
 function undo(){store.send({type:'undo'}).then(()=>toast('Правка отменена')).catch(()=>{});}
 function redo(){store.send({type:'redo'}).then(()=>toast('Правка повторена')).catch(()=>{});}
-async function showBoards(){
-  const root=showDialog('Ваши доски'),list=element('div',null,'boards-list'),error=element('p');error.role='alert';
+async function showBoards(createOnly=false){
+  const root=showDialog(createOnly?'Новая доска':'Ваши доски'),list=element('div',null,'boards-list'),error=element('p');error.role='alert';
   const form=element('form'),input=element('input');input.placeholder='Название новой доски';input.setAttribute('aria-label','Название новой доски');input.maxLength=160;input.required=true;
   const actions=element('div',null,'modal-actions'),create=element('button','Создать чистую','primary'),copy=element('button','Сделать копию этой доски');copy.type='button';actions.append(copy,create);form.append(input,actions);root.append(list,form,error);
   async function load(){try{const r=await fetch('/api/boards',{cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'Не удалось загрузить доски.');list.replaceChildren();
@@ -431,7 +431,9 @@ async function showBoards(){
     if(media.hasUnsavedCommentDraft()&&!confirm(duplicate?'Сделать копию доски и отбросить несохранённый текст обсуждения?':'Создать новую доску и отбросить несохранённый текст обсуждения?'))return;
     const payload={actor:store.actor,opId:crypto.randomUUID(),title,...(duplicate?{sourceId:store.getBoardId()}:{})},response=await fetch('/api/boards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось создать доску.');
     store.switchBoard(data.id);modal.close();toast(duplicate?'Копия создана. Исходная доска сохранена.':'Чистая доска создана.');}catch(e){error.textContent=e.message;}finally{create.disabled=copy.disabled=false;}}
-  form.onsubmit=e=>{e.preventDefault();add();};copy.onclick=()=>add(true);await load();
+  form.onsubmit=e=>{e.preventDefault();add();};copy.onclick=()=>add(true);
+  if(createOnly){list.remove();copy.remove();input.focus();return;}
+  await load();
 }
 function bindMenu(id,fn){bind(id,()=>{closePopups();fn();});}
 for(const [id,target] of Object.entries(popups)){
@@ -449,14 +451,14 @@ bindMenu('import',()=>exchange.openImport());bindMenu('export',()=>exchange.open
 bindMenu('boards-menu',showBoards);
 bindMenu('open-projects',()=>{togglePanel(false);studio.open('projects');});
 bindMenu('open-mind',()=>{studio.close();togglePanel(false);mind.open();});
-bindMenu('new',()=>replace(false));bindMenu('demo',()=>replace(true));
+bindMenu('new',()=>showBoards(true));bindMenu('demo',restoreDemo);
 bind('empty-matrix',()=>canvas.createAt({x:-530,y:-290},'matrix').then(fit));
 bind('session-toggle',()=>togglePanel(panel.hidden));bind('invite',invite);bindMenu('file-invite',invite);
 bind('profile',profile);bindMenu('file-profile',profile);bind('help',help);bindMenu('file-help',help);bind('search',search);bind('undo',undo);bind('redo',redo);
 bind('scale',()=>zoom(1/canvas.view.z));bind('zoom-in',()=>zoom(1.25));bind('zoom-out',()=>zoom(.8));bind('fit',fit);
 bind('dismiss',dismissModal);bind('duplicate',duplicate);bind('remove',()=>canvas.removeSelected());
 modal.addEventListener('cancel',event=>{if(modal.dataset.recoveryId!==undefined||modal.dataset.recoveryPreview!==undefined){event.preventDefault();dismissModal();}});
-window.addEventListener('svod-access',updateRestoreControls);
+window.addEventListener('meluet-access',updateRestoreControls);
 bind('edit',()=>{
   const obj=board.objects[currentId];
   if(obj?.type==='matrix')promptForm({title:'Вопрос для команды',value:obj.text,max:85,onSubmit:text=>store.send({type:'batch',changes:[{action:'update',id:obj.id,version:obj.version,patch:{text}}]})});
