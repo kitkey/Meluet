@@ -1,0 +1,30 @@
+#top #share-open{padding:0 10px;color:var(--accent);font-size:13px}
+#access-role{font-size:11px;color:var(--muted);white-space:nowrap;padding:0 6px}
+#sharing-panel{display:block;position:absolute;z-index:30;top:82px;right:18px;width:390px;max-height:calc(100dvh - 105px);overflow:auto;padding:20px;user-select:text;line-height:1.5}
+#sharing-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#sharing-panel p{font-size:13px;margin:10px 0;color:var(--muted)}
+#sharing-panel button{min-height:40px;padding:8px 12px;border-radius:8px;background:var(--accent-pale);color:var(--accent);font-weight:600}
+#sharing-panel button:hover{background:#e5ddff}
+#sharing-panel input,#sharing-panel textarea,#sharing-panel select{min-width:0;max-width:100%;padding:9px;border:1px solid #c9c5d7;border-radius:7px;background:white}
+#sharing-panel input,#sharing-panel textarea{width:100%;user-select:text}
+#sharing-panel textarea{min-height:74px;resize:vertical}
+#sharing-panel h3{font-size:14px;margin:22px 0 8px}
+#sharing-panel details{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:13px}
+#sharing-panel summary{cursor:pointer;margin-bottom:12px}
+#sharing-panel .sharing-error{color:#a03142}
+.sharing-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.sharing-link,.sharing-key{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sharing-link button,.sharing-key button{margin-top:8px}
+html[data-access=viewer] #canvas .wb-resize,html[data-access=commenter] #canvas .wb-resize{display:none}
+@media(max-width:760px),(max-height:560px){
+ #sharing-panel{top:64px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 85px);padding:16px}
+ #top #share-open{font-size:12px;padding:0 6px;min-width:0}
+ #top #share-open span{display:none}
+ #top #invite{display:none}
+ #document{position:relative}
+ #access-role{position:absolute;bottom:5px;left:38px;max-width:calc(100% - 44px);pointer-events:none;overflow:hidden;text-overflow:ellipsis;padding:0;line-height:11px;font-size:10px;font-weight:500;color:var(--accent)}
+ #access-role:empty{display:none}
+ #document:has(#access-role:not(:empty)) #title{transform:translateY(-6px)}
+ #document:has(#access-role:not(:empty)) #file-menu .ico{transform:translateY(-6px)}
+ #sharing-panel .sharing-row button{flex-shrink:0}
+}

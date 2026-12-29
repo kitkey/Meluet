@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Свод · Рабочая доска</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/canvas.css">
+  <link rel="stylesheet" href="/session.css">
+  <link rel="stylesheet" href="/exchange.css">
+  <link rel="stylesheet" href="/shapes.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/materials.css">
+  <link rel="stylesheet" href="/projects.css">
+  <link rel="stylesheet" href="/stories.css">
+  <link rel="stylesheet" href="/wireframes.css">
+  <link rel="stylesheet" href="/taskcard.css">
+  <link rel="stylesheet" href="/estimate.css">
+  <link rel="stylesheet" href="/media.css">
+  <link rel="stylesheet" href="/layers.css">
+  <link rel="stylesheet" href="/tableops.css">
+  <link rel="stylesheet" href="/livepresent.css">
+  <link rel="stylesheet" href="/style.css" data-present-css>
+  <link rel="stylesheet" href="/notebook.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+
+<main id="canvas" aria-label="Холст"></main>
+<div id="empty" hidden><h1>С чего начнём?</h1><p>Возьмите готовый шаблон или добавьте первую идею на холст.</p><div class="empty-actions"><button id="empty-templates" class="primary" data-icon="new">Выбрать шаблон</button><button id="empty-matrix" class="empty-secondary" data-icon="matrix">Матрица 2×2</button></div></div>
+<header id="top">
+  <div id="document" class="tray">
+    <button id="file-menu" aria-label="Меню доски" aria-controls="files" aria-expanded="false">
+      <img width="30" height="30" src="/favicon.svg" alt="">
+      <strong class="wordmark">Свод</strong>
+      <span id="title">Доска</span><i data-icon="down"></i>
+    </button>
+    <div id="save-state" role="status" data-icon="save"><span>Подключение</span></div>
+    <button id="undo" data-icon="undo" aria-label="Отменить действие" title="Отменить действие · Ctrl+Z"></button>
+    <button id="redo" data-icon="undo" aria-label="Повторить действие" title="Повторить действие · Ctrl+Shift+Z"></button>
+    <button id="mcp-open" data-icon="bridge" title="Подключить помощника через MCP" aria-label="Подключить через MCP">MCP</button>
+  </div>
+  <div id="meeting" class="tray">
+    <button id="participants" aria-label="Участники" title="Участники и ваше имя" aria-expanded="false"><span id="avatars"></span></button>
+    <button id="invite" data-icon="invite" aria-label="Открыть второе окно" title="Открыть второе окно на этом компьютере"></button>
+    <button id="timer-toggle" data-icon="timer" aria-label="Таймер" title="Таймер" aria-expanded="false"><span></span></button>
+    <button id="session-toggle" data-icon="vote" title="Голосование" aria-label="Голосование" aria-expanded="false"><span>Голосование</span></button>
+  </div>
+</header>
+<button id="templates-open" class="tray" data-icon="templates" aria-expanded="false" aria-controls="studio">Шаблоны</button>
+<section class="tray popup list" id="files" hidden aria-label="Меню доски">
+  <button id="boards-menu" data-icon="copy">Ваши доски</button><hr>
+  <button id="rename" data-icon="edit">Переименовать</button>
+  <button id="new" data-icon="new">Новая доска</button>
+  <button id="demo" data-icon="matrix">Вернуть пример</button><hr>
+  <button id="open-materials" data-icon="new">Ещё элементы</button>
+  <button id="open-projects" data-icon="table">Продукт и проекты</button>
+  <button id="open-mind" data-icon="connect">Карта мыслей</button>
+  <button id="import" data-icon="import">Импорт из файла</button>
+  <button id="export" data-icon="export">Экспорт</button><hr>
+  <button id="file-mcp" data-icon="bridge">Подключить через MCP</button>
+  <button id="file-invite" data-icon="invite">Второе окно</button>
+  <button id="file-profile" data-icon="edit">Моё имя</button>
+  <button id="file-help" data-icon="help">Как работать с доской</button>
+  <div id="save-detail" role="status"></div>
+</section>
+<section class="tray popup" id="people" hidden><h2>На доске</h2><div id="people-list"></div><button id="profile">Изменить моё имя</button></section>
+<nav id="tools" class="tray" aria-label="Инструменты">
+  <button data-tool="select" data-icon="select" aria-label="Выбор" aria-pressed="true" data-tip="Выбор · V"></button>
+  <button data-tool="pan" data-icon="pan" aria-label="Рука" data-tip="Рука · H"></button>
+  <hr>
+  <button data-tool="sticky" data-icon="sticky" aria-label="Стикер" data-tip="Стикер · N"></button>
+  <button data-tool="text" data-icon="text" aria-label="Текст" data-tip="Текст · T"></button>
+  <button data-tool="connect" data-icon="connect" aria-label="Связь" data-tip="Связь · L"></button>
+  <button data-tool="matrix" data-icon="matrix" aria-label="Матрица 2×2" data-tip="Матрица 2×2 · M"></button>
+  <button data-tool="table" data-icon="table" aria-label="Вставить таблицу" data-tip="Вставить таблицу · Ctrl+V"></button>
+  <hr><button id="search" data-icon="search" aria-label="Найти на доске" data-tip="Найти · Ctrl+F"></button>
+</nav>
+<div id="context" class="tray" hidden>
+  <div id="swatches"></div>
+  <button id="edit" data-icon="edit" aria-label="Редактировать" title="Редактировать · Enter"></button>
+  <button id="duplicate" data-icon="copy" aria-label="Дублировать" title="Дублировать · Ctrl+D"></button>
+  <button id="remove" data-icon="trash" aria-label="Удалить" title="Удалить · Delete"></button>
+</div>
+<button id="help" class="tray" title="Как работать с доской · ?" data-icon="help" aria-label="Как работать с доской"></button>
+<div id="zoom" class="tray">
+  <button id="zoom-out" data-icon="minus" aria-label="Уменьшить"></button><button id="scale" title="Масштаб 100%">100%</button>
+  <button id="zoom-in" data-icon="plus" aria-label="Увеличить"></button>
+  <button id="fit" data-icon="fit" aria-label="Показать всю доску" title="Показать всю доску · 0"></button>
+</div>
+<aside id="session-panel" class="tray" hidden aria-label="Голосование"></aside>
+<div id="timer-popover" class="tray popup" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="hint" hidden></div>
+<div id="connection" role="alert" hidden></div>
+<div id="exchange"></div>
+<dialog id="modal"><div class="modal-head"><h2></h2><button aria-label="Закрыть" data-icon="close" id="dismiss"></button></div><div id="modal-body"></div></dialog>
+<noscript>Для работы доски включите JavaScript в браузере.</noscript>
+</body>
+</html>

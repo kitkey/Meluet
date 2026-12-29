@@ -1,0 +1,21 @@
+#top #ideas-open{padding:0 10px;color:var(--accent);font-size:13px}
+#ideas-panel{display:block;position:absolute;z-index:32;top:82px;right:18px;width:410px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 105px);overflow:auto;padding:20px;user-select:text;line-height:1.5;color:var(--ink,#282336)}
+#ideas-panel[hidden]{display:none}
+#ideas-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#ideas-panel h2{font-size:18px;margin:0}#ideas-panel h3{font-size:14px;margin:20px 0 8px}
+#ideas-panel p{font-size:13px;margin:10px 0;color:var(--muted)}
+#ideas-panel .ideas-phase{font-size:15px;font-weight:650;color:var(--accent)}
+#ideas-panel .ideas-message{min-height:20px;color:#793c19}
+#ideas-panel button{min-height:44px;padding:8px 12px;border-radius:8px;background:var(--accent-pale);color:var(--accent);font-weight:600;cursor:pointer}
+#ideas-panel button:hover{background:#e5ddff}#ideas-panel button:disabled{opacity:.55;cursor:wait}
+#ideas-panel button:focus-visible,#ideas-panel textarea:focus-visible,#ideas-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#ideas-panel label{display:block;font-size:12px;font-weight:600;margin:16px 0 8px}
+#ideas-panel textarea{display:block;width:100%;min-height:96px;max-height:260px;resize:vertical;border:1px solid #b8b2c7;border-radius:7px;padding:10px;background:white;color:#282336;font:400 14px/1.5 system-ui;user-select:text;caret-color:var(--accent);margin-top:7px;box-sizing:border-box}
+#ideas-panel textarea::placeholder{color:#696372}
+#ideas-panel textarea::selection{background:#ddd1ff;color:#282336}
+#ideas-panel article{border-top:1px solid var(--line);margin-top:16px;padding-top:1px}
+#ideas-panel .ideas-actions{display:flex;gap:8px;flex-wrap:wrap}
+#ideas-panel .ideas-owner,#ideas-panel .ideas-confirm{border-top:1px solid var(--line);margin-top:22px;padding-top:4px}
+#ideas-panel .ideas-owner>button,#ideas-panel .ideas-confirm>button{margin:4px 8px 4px 0}
+#ideas-panel details{font-size:13px;margin-top:18px}#ideas-panel summary{cursor:pointer}
+@media(max-width:760px),(max-height:560px){#ideas-panel{top:64px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 85px);padding:16px}#top #ideas-open{font-size:11px;padding:0 5px;min-width:0}#ideas-panel .ideas-actions button{flex:1}}

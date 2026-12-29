@@ -1,0 +1,512 @@
+{
+  "ids": [
+    "roadmap_0",
+    "roadmap_1",
+    "roadmap_2",
+    "roadmap_3",
+    "roadmap_4",
+    "roadmap_5",
+    "roadmap_6",
+    "roadmap_7",
+    "roadmap_8",
+    "roadmap_9",
+    "roadmap_10",
+    "roadmap_11",
+    "roadmap_12",
+    "roadmap_13",
+    "roadmap_14",
+    "roadmap_15",
+    "roadmap_16",
+    "roadmap_17",
+    "roadmap_18",
+    "roadmap_19",
+    "roadmap_20",
+    "roadmap_21",
+    "roadmap_22",
+    "roadmap_23",
+    "roadmap_24",
+    "roadmap_25",
+    "roadmap_26",
+    "roadmap_27",
+    "roadmap_28",
+    "roadmap_29",
+    "roadmap_30",
+    "roadmap_31",
+    "roadmap_32",
+    "roadmap_33",
+    "roadmap_34",
+    "roadmap_35",
+    "roadmap_36",
+    "roadmap_37",
+    "roadmap_38",
+    "roadmap_39",
+    "roadmap_40",
+    "roadmap_41",
+    "roadmap_42",
+    "roadmap_43",
+    "roadmap_44",
+    "roadmap_45",
+    "roadmap_46",
+    "roadmap_47",
+    "roadmap_48",
+    "roadmap_49",
+    "roadmap_50",
+    "roadmap_51",
+    "roadmap_52",
+    "roadmap_53",
+    "roadmap_54",
+    "roadmap_55",
+    "roadmap_56",
+    "roadmap_57",
+    "roadmap_58",
+    "roadmap_59",
+    "roadmap_60",
+    "roadmap_61",
+    "roadmap_62",
+    "roadmap_63",
+    "roadmap_64",
+    "roadmap_65",
+    "roadmap_66",
+    "roadmap_67",
+    "roadmap_68",
+    "roadmap_69",
+    "roadmap_70",
+    "roadmap_71",
+    "roadmap_72",
+    "roadmap_73",
+    "roadmap_74",
+    "roadmap_75",
+    "roadmap_76",
+    "roadmap_77",
+    "roadmap_78",
+    "roadmap_79",
+    "roadmap_80",
+    "roadmap_81",
+    "roadmap_82",
+    "roadmap_83",
+    "roadmap_84",
+    "roadmap_85",
+    "roadmap_86",
+    "roadmap_87",
+    "roadmap_88",
+    "roadmap_89",
+    "roadmap_90",
+    "roadmap_91",
+    "roadmap_92",
+    "roadmap_93",
+    "roadmap_94",
+    "roadmap_95",
+    "roadmap_96",
+    "roadmap_97",
+    "roadmap_98",
+    "roadmap_99",
+    "roadmap_100",
+    "roadmap_101",
+    "roadmap_102",
+    "roadmap_103",
+    "roadmap_104",
+    "roadmap_105",
+    "roadmap_106",
+    "roadmap_107",
+    "roadmap_108",
+    "roadmap_109",
+    "roadmap_110",
+    "roadmap_111",
+    "roadmap_112",
+    "roadmap_113",
+    "roadmap_114",
+    "roadmap_115",
+    "roadmap_116",
+    "roadmap_117",
+    "roadmap_118",
+    "roadmap_119",
+    "roadmap_120",
+    "roadmap_121",
+    "roadmap_122",
+    "roadmap_123",
+    "roadmap_124",
+    "roadmap_125",
+    "roadmap_126",
+    "roadmap_127",
+    "roadmap_128",
+    "roadmap_129",
+    "roadmap_130",
+    "roadmap_131",
+    "roadmap_132",
+    "roadmap_133",
+    "roadmap_134"
+  ],
+  "references": {
+    "tasks": {
+      "T00": {
+        "title": "roadmap_18",
+        "owner": "roadmap_19",
+        "bar": "roadmap_20",
+        "dates": "roadmap_21"
+      },
+      "T01": {
+        "title": "roadmap_22",
+        "owner": "roadmap_23",
+        "bar": "roadmap_24",
+        "dates": "roadmap_25"
+      },
+      "T02": {
+        "title": "roadmap_26",
+        "owner": "roadmap_27",
+        "bar": "roadmap_28",
+        "dates": "roadmap_29"
+      },
+      "T03": {
+        "title": "roadmap_30",
+        "owner": "roadmap_31",
+        "bar": "roadmap_32",
+        "dates": "roadmap_33"
+      },
+      "T04": {
+        "title": "roadmap_34",
+        "owner": "roadmap_35",
+        "bar": "roadmap_36",
+        "dates": "roadmap_37"
+      },
+      "T05": {
+        "title": "roadmap_38",
+        "owner": "roadmap_39",
+        "bar": "roadmap_40",
+        "dates": "roadmap_41"
+      },
+      "T06": {
+        "title": "roadmap_42",
+        "owner": "roadmap_43",
+        "bar": "roadmap_44",
+        "dates": "roadmap_45"
+      },
+      "T07": {
+        "title": "roadmap_46",
+        "owner": "roadmap_47",
+        "bar": "roadmap_48",
+        "dates": "roadmap_49"
+      },
+      "T08": {
+        "title": "roadmap_50",
+        "owner": "roadmap_51",
+        "bar": "roadmap_52",
+        "dates": "roadmap_53"
+      },
+      "T09": {
+        "title": "roadmap_54",
+        "owner": "roadmap_55",
+        "bar": "roadmap_56",
+        "dates": "roadmap_57"
+      },
+      "T10": {
+        "title": "roadmap_58",
+        "owner": "roadmap_59",
+        "bar": "roadmap_60",
+        "dates": "roadmap_61"
+      },
+      "T11": {
+        "title": "roadmap_62",
+        "owner": "roadmap_63",
+        "bar": "roadmap_64",
+        "dates": "roadmap_65"
+      },
+      "T12": {
+        "title": "roadmap_66",
+        "owner": "roadmap_67",
+        "bar": "roadmap_68",
+        "dates": "roadmap_69"
+      },
+      "T13": {
+        "title": "roadmap_70",
+        "owner": "roadmap_71",
+        "bar": "roadmap_72",
+        "dates": "roadmap_73"
+      },
+      "T14": {
+        "title": "roadmap_74",
+        "owner": "roadmap_75",
+        "bar": "roadmap_76",
+        "dates": "roadmap_77"
+      },
+      "T15": {
+        "title": "roadmap_78",
+        "owner": "roadmap_79",
+        "bar": "roadmap_80",
+        "dates": "roadmap_81"
+      },
+      "T16": {
+        "title": "roadmap_82",
+        "owner": "roadmap_83",
+        "bar": "roadmap_84",
+        "dates": "roadmap_85"
+      },
+      "T17": {
+        "title": "roadmap_86",
+        "owner": "roadmap_87",
+        "bar": "roadmap_88",
+        "dates": "roadmap_89"
+      },
+      "T18": {
+        "title": "roadmap_90",
+        "owner": "roadmap_91",
+        "bar": "roadmap_92",
+        "dates": "roadmap_93"
+      },
+      "T19": {
+        "title": "roadmap_94",
+        "owner": "roadmap_95",
+        "bar": "roadmap_96",
+        "dates": "roadmap_97"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "id": "roadmap_98",
+      "from": "roadmap_20",
+      "to": "roadmap_24"
+    },
+    {
+      "id": "roadmap_99",
+      "from": "roadmap_24",
+      "to": "roadmap_28"
+    },
+    {
+      "id": "roadmap_100",
+      "from": "roadmap_28",
+      "to": "roadmap_32"
+    },
+    {
+      "id": "roadmap_101",
+      "from": "roadmap_32",
+      "to": "roadmap_36"
+    },
+    {
+      "id": "roadmap_102",
+      "from": "roadmap_36",
+      "to": "roadmap_40"
+    },
+    {
+      "id": "roadmap_103",
+      "from": "roadmap_20",
+      "to": "roadmap_40"
+    },
+    {
+      "id": "roadmap_104",
+      "from": "roadmap_40",
+      "to": "roadmap_44"
+    },
+    {
+      "id": "roadmap_105",
+      "from": "roadmap_24",
+      "to": "roadmap_44"
+    },
+    {
+      "id": "roadmap_106",
+      "from": "roadmap_44",
+      "to": "roadmap_48"
+    },
+    {
+      "id": "roadmap_107",
+      "from": "roadmap_28",
+      "to": "roadmap_48"
+    },
+    {
+      "id": "roadmap_108",
+      "from": "roadmap_48",
+      "to": "roadmap_52"
+    },
+    {
+      "id": "roadmap_109",
+      "from": "roadmap_32",
+      "to": "roadmap_52"
+    },
+    {
+      "id": "roadmap_110",
+      "from": "roadmap_52",
+      "to": "roadmap_56"
+    },
+    {
+      "id": "roadmap_111",
+      "from": "roadmap_36",
+      "to": "roadmap_56"
+    },
+    {
+      "id": "roadmap_112",
+      "from": "roadmap_56",
+      "to": "roadmap_60"
+    },
+    {
+      "id": "roadmap_113",
+      "from": "roadmap_40",
+      "to": "roadmap_60"
+    },
+    {
+      "id": "roadmap_114",
+      "from": "roadmap_60",
+      "to": "roadmap_64"
+    },
+    {
+      "id": "roadmap_115",
+      "from": "roadmap_44",
+      "to": "roadmap_64"
+    },
+    {
+      "id": "roadmap_116",
+      "from": "roadmap_64",
+      "to": "roadmap_68"
+    },
+    {
+      "id": "roadmap_117",
+      "from": "roadmap_48",
+      "to": "roadmap_68"
+    },
+    {
+      "id": "roadmap_118",
+      "from": "roadmap_68",
+      "to": "roadmap_72"
+    },
+    {
+      "id": "roadmap_119",
+      "from": "roadmap_52",
+      "to": "roadmap_72"
+    },
+    {
+      "id": "roadmap_120",
+      "from": "roadmap_72",
+      "to": "roadmap_76"
+    },
+    {
+      "id": "roadmap_121",
+      "from": "roadmap_56",
+      "to": "roadmap_76"
+    },
+    {
+      "id": "roadmap_122",
+      "from": "roadmap_76",
+      "to": "roadmap_80"
+    },
+    {
+      "id": "roadmap_123",
+      "from": "roadmap_60",
+      "to": "roadmap_80"
+    },
+    {
+      "id": "roadmap_124",
+      "from": "roadmap_80",
+      "to": "roadmap_84"
+    },
+    {
+      "id": "roadmap_125",
+      "from": "roadmap_64",
+      "to": "roadmap_84"
+    },
+    {
+      "id": "roadmap_126",
+      "from": "roadmap_84",
+      "to": "roadmap_88"
+    },
+    {
+      "id": "roadmap_127",
+      "from": "roadmap_68",
+      "to": "roadmap_88"
+    },
+    {
+      "id": "roadmap_128",
+      "from": "roadmap_88",
+      "to": "roadmap_92"
+    },
+    {
+      "id": "roadmap_129",
+      "from": "roadmap_72",
+      "to": "roadmap_92"
+    },
+    {
+      "id": "roadmap_130",
+      "from": "roadmap_92",
+      "to": "roadmap_96"
+    },
+    {
+      "id": "roadmap_131",
+      "from": "roadmap_76",
+      "to": "roadmap_96"
+    },
+    {
+      "id": "roadmap_132",
+      "from": "roadmap_20",
+      "to": "roadmap_96"
+    }
+  ],
+  "text": {
+    "roadmap_1": "2027-01-01",
+    "roadmap_3": "2027-01-09",
+    "roadmap_5": "2027-01-17",
+    "roadmap_7": "2027-01-25",
+    "roadmap_9": "2027-02-02",
+    "roadmap_11": "2027-02-09",
+    "roadmap_13": "2027-02-17",
+    "roadmap_15": "2027-02-25",
+    "roadmap_17": "2027-03-05",
+    "roadmap_18": "Задача 01. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_19": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_21": "2027-01-01 → 2027-01-04",
+    "roadmap_22": "Задача 02. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_23": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_25": "2027-01-05 → 2027-01-11",
+    "roadmap_26": "Задача 03. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_27": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_29": "2027-01-09 → 2027-01-18",
+    "roadmap_30": "Задача 04. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_31": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_33": "2027-01-13 → 2027-01-25",
+    "roadmap_34": "Задача 05. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_35": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_37": "2027-01-17 → 2027-02-01",
+    "roadmap_38": "Задача 06. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_39": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_41": "2027-01-21 → 2027-02-08",
+    "roadmap_42": "Задача 07. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_43": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_45": "2027-01-25 → 2027-01-28",
+    "roadmap_46": "Задача 08. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_47": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_49": "2027-01-29 → 2027-02-04",
+    "roadmap_50": "Задача 09. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_51": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_53": "2027-02-02 → 2027-02-11",
+    "roadmap_54": "Задача 10. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_55": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_57": "2027-02-06 → 2027-02-18",
+    "roadmap_58": "Задача 11. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_59": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_61": "2027-02-10 → 2027-02-25",
+    "roadmap_62": "Задача 12. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_63": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_65": "2027-02-14 → 2027-03-04",
+    "roadmap_66": "Задача 13. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_67": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_69": "2027-02-18 → 2027-02-21",
+    "roadmap_70": "Задача 14. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_71": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_73": "2027-01-02 → 2027-01-08",
+    "roadmap_74": "Задача 15. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_75": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_77": "2027-01-06 → 2027-01-15",
+    "roadmap_78": "Задача 16. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_79": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_81": "2027-01-10 → 2027-01-22",
+    "roadmap_82": "Задача 17. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_83": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_85": "2027-01-14 → 2027-01-29",
+    "roadmap_86": "Задача 18. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_87": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_89": "2027-01-18 → 2027-02-05",
+    "roadmap_90": "Задача 19. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_91": "Команда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_93": "2027-01-22 → 2027-01-25",
+    "roadmap_94": "Задача 20. Подготовка и\nпроверка результата\nПодготовка и проверка\nрезультата",
+    "roadmap_95": "Команда планирования и проверки\nКоманда планирования и проверки\nКоманда планирования и проверки",
+    "roadmap_97": "2027-01-26 → 2027-02-01",
+    "roadmap_133": "Дорожная карта"
+  }
+}

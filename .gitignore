@@ -1,0 +1,15 @@
+/data/
+*.backup.json
+*.tmp
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+.vscode/
+.idea/
+*.log
+data-demo-*/
